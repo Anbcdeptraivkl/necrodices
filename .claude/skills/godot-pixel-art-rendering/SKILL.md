@@ -134,6 +134,7 @@ through the Control transform.
 
 | Trap | Symptom | Fix |
 | --- | --- | --- |
+| `draw_texture_rect` with a negative width to mirror a sprite in `_draw` | Nothing is drawn for the mirrored copies (seen on Godot 4.6.3, Compatibility renderer) | Flip the image once into a cached texture, or vary the look with whole-pixel offsets instead of mirroring |
 | `default_texture_filter` enum order ≠ `CanvasItem.TextureFilter` | Filter "set" but wrong | Project setting order is `0 Nearest, 1 Linear, 2 Linear Mipmap, 3 Nearest Mipmap`; confirm via the setting's `hint_string` |
 | Fractional window / scale | Uneven pixel widths, shimmer on motion | `scale_mode = integer`, or fullscreen at an integer multiple |
 | `aspect = expand` + `scale_mode = integer` | View jumps, expands in one direction only, black borders appear inconsistently on resize (godotengine/godot#92055, open as of 2026-10) | Whole screen pixel art: aspect `keep` + `integer` and set `Window.content_scale_size` per resize (`godot-mobile-pixel-ui`). Pixel world + native UI: world SubViewport sized `screen / scale` (see *Fixed integer scale, expanding view*) |

@@ -65,9 +65,7 @@
    "frame_w": 16,
    "frames": 2,
    "category": "unit",
-   "flags": [
-    "floating"
-   ],
+   "flags": [],
    "tag": "VG",
    "ramp": "VOLT",
    "accent": "N7"
@@ -202,7 +200,6 @@
    "frames": 2,
    "category": "unit",
    "flags": [
-    "floating",
     "mask"
    ],
    "tag": "WI",
@@ -427,9 +424,7 @@
    "frame_w": 16,
    "frames": 2,
    "category": "unit",
-   "flags": [
-    "floating"
-   ],
+   "flags": [],
    "tag": "PP",
    "ramp": "N6",
    "accent": "G1"

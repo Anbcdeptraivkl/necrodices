@@ -35,8 +35,7 @@ LEGEND_UNITS = frozenset({"BONE_DRAGON", "EMBER_COLOSSUS", "FROST_WYRM", "ELDER_
                           "IRON_JUGGERNAUT"})
 
 # Units that hover (ART_SPEC §4.2 concepts): drawn above an N0 shadow row at y=15.
-FLOATING_UNITS = frozenset({"FROST_BAT", "VOLT_GHOST", "FLAME_SKULL", "WISP", "STORM_BANSHEE",
-                            "FROST_WRAITH", "PHANTOM_PARADE"})
+FLOATING_UNITS = frozenset({"FROST_BAT", "FLAME_SKULL", "STORM_BANSHEE", "FROST_WRAITH"})
 
 # Units drawn from a mask (§4.3) instead of Hallow32.
 MASK_UNITS = {"WISP": "wisp_mask"}

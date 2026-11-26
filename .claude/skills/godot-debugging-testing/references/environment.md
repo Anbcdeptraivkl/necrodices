@@ -30,8 +30,8 @@ the download.
 The dev machine is usually in use for other work while the agent runs the game.
 - Prefer headless for anything that needs no pixels: tests, reports, map/data dumps
   (`Image` → PNG works headless). Headless opens no window at all.
-- Windowed runs (captures, perf) use the small borderless no-focus window from
-  [sandbox-and-screenshots.md](sandbox-and-screenshots.md), and are launched as a background
+- Windowed runs (captures, perf) open their window off every screen (`--position -20000,-20000`,
+  see [sandbox-and-screenshots.md](sandbox-and-screenshots.md)), and are launched as a background
   job so the agent keeps working while they run.
 - Interactive runs meant for the user to play are started only when the user asks.
 

@@ -3,19 +3,17 @@ extends Node2D
 ## Draws the army on the battlefield (GAME_SPEC §11): one column per squad, left → right.
 ## Horde squads show their Count as soldiers (linear to 12, log beyond, cap 40); render tiers
 ## by total visible (≤60 full 16×16 sprites, ≤240 8×8 minis, else 240 minis + LEGION banners).
-## Single units (Elite / Ritual / Parade) and 32×32 legends show one body whose aura grows with
-## Count (tiers at 10 / 40 / 160: glow ring, + flame crown, + bigger flames). Jitter is seeded
-## by squad index (never the game RNG); idle bob ±1 px at 1.5 Hz.
+## Single units (Elite / Ritual / Parade) and 32×32 legends show one body; their Count is the
+## badge (no aura, D-P02). Jitter is seeded by squad index (never the game RNG); idle bob ±1 px
+## at 1.5 Hz.
 ## Sprite pools are allocated once; nothing is instantiated during playback.
 ## Pure view: it shows counts it is given and never reads the model.
 
 const POOL := 260
-const AURA_POOL := 8
 const FULL_LIMIT := 60
 const MINI_LIMIT := 240
 const BOB_HZ := 1.5
 const IDLE_FPS := 3.0
-const AURA_TIERS: Array[float] = [10.0, 40.0, 160.0]
 
 var db: ContentDb
 var area := Vector2(224, 140)
@@ -24,8 +22,6 @@ var groups: Array[Dictionary] = []
 var reduce_motion := false
 
 var _sprites: Array[Sprite2D] = []
-var _auras: Array[Sprite2D] = []
-var _flames: Array[Sprite2D] = []
 var _assign: Array = []          # squad index -> Array[int] sprite indices
 var _base_pos: PackedVector2Array = []
 var _phase: PackedFloat32Array = []
@@ -39,12 +35,9 @@ var _badges: Node2D
 
 func _ready() -> void:
 	_font = load("res://assets/fonts/fusion_pixel/fusion_pixel_8px.otf")
-	for i in AURA_POOL:
-		_auras.append(_new_sprite(true))
-		_flames.append(_new_sprite(true))
 	for i in POOL:
 		_sprites.append(_new_sprite(false))
-	# Count badges draw on a child added last, above the auras and the units (z_index would
+	# Count badges draw on a child added last, above the units (z_index would
 	# also sink below the screen background).
 	_badges = Node2D.new()
 	_badges.draw.connect(_draw_badges)
@@ -69,14 +62,6 @@ static func visible_for(count: float) -> int:
 	if count <= 12.0:
 		return int(ceilf(count))
 	return mini(12 + int(floor(6.0 * log(count / 12.0) / log(2.0))), 40)
-
-
-static func aura_tier(count: float) -> int:
-	var t := 0
-	for threshold in AURA_TIERS:
-		if count >= threshold:
-			t += 1
-	return t
 
 
 func clear_army() -> void:
@@ -113,16 +98,6 @@ func group_sprites(gi: int) -> Array[Sprite2D]:
 	if gi < _assign.size():
 		for i: int in _assign[gi]:
 			out.append(_sprites[i])
-	return out
-
-
-## The aura and flame sprites of a single / legend squad (empty for hordes).
-func group_auras(gi: int) -> Array[Sprite2D]:
-	var out: Array[Sprite2D] = []
-	if gi < AURA_POOL and gi < groups.size() and groups[gi]["display"] != "horde":
-		for s in [_auras[gi], _flames[gi]]:
-			if s.visible:
-				out.append(s)
 	return out
 
 
@@ -182,7 +157,6 @@ func _relayout() -> Array[Sprite2D]:
 		groups[gi]["visible"] = counts[gi]
 	for i in range(next, POOL):
 		_sprites[i].visible = false
-	_place_auras()
 	_redraw_badges()
 	var appeared: Array[Sprite2D] = []
 	for i in next:
@@ -214,36 +188,6 @@ func _place_single(gi: int, col: Rect2, i: int) -> void:
 	var h := 32.0 if groups[gi]["display"] == "legend" else 16.0
 	var x := col.position.x + floorf((col.size.x - h) / 2.0)
 	_place(i, gi, Vector2(roundf(x), area.y - h - 2.0))
-
-
-## Aura ring + flame crown behind each single / legend squad, by aura tier.
-func _place_auras() -> void:
-	for gi in AURA_POOL:
-		var aura := _auras[gi]
-		var flame := _flames[gi]
-		aura.visible = false
-		flame.visible = false
-		if gi >= groups.size() or groups[gi]["display"] == "horde" or gi >= _assign.size() or _assign[gi].is_empty():
-			continue
-		var tier := aura_tier(groups[gi]["count"])
-		var body := _sprites[_assign[gi][0]]
-		var size := body.texture.get_size() if body.texture != null else Vector2(16, 16)
-		var centre := (_base_pos[_assign[gi][0]] + size / 2.0).round()
-		var tint := _tint(groups[gi])
-		aura.position = centre
-		flame.position = centre - Vector2(0, roundf(size.y / 4.0))
-		aura.modulate = tint
-		flame.modulate = tint
-		aura.visible = tier >= 1
-		flame.visible = tier >= 2
-		flame.scale = Vector2.ONE * (2.0 if tier >= 3 else 1.0)
-
-
-func _tint(g: Dictionary) -> Color:
-	var els: PackedStringArray = g["elements"]
-	if els.is_empty():
-		return Art.colour("N6")
-	return Art.element_colour(els[0], 2)
 
 
 func _place(i: int, gi: int, pos: Vector2) -> void:
@@ -331,12 +275,6 @@ func _process(delta: float) -> void:
 		s.texture = _texture(groups[_sprite_group[i]], f)
 		if bob:
 			s.position.y = _base_pos[i].y + (1.0 if fmod(t, 1.0) < 0.5 else 0.0)
-	var af := int(_time * 8.0) % 4
-	for gi in AURA_POOL:
-		if _auras[gi].visible:
-			_auras[gi].texture = Art.vfx("aura", 40, af)
-		if _flames[gi].visible:
-			_flames[gi].texture = Art.vfx("flame", 32, af)
 
 
 func _draw_badges() -> void:

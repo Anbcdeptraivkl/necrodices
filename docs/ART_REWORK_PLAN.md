@@ -259,6 +259,7 @@ way as §2 and the rules above are corrected before the next batch.
 | 0 | Safety and tooling (§6), ART_SPEC §4.1a and §9.4 | 0 | **Done** |
 | 1 | Pilot: 3 units + primary / danger buttons, `panel_card`, `slot` | 12 | Reviewed: **UI accepted, units rejected** |
 | 2–4 | Units, legends, shopkeeper, banner | 24 | **Cut** — the designer draws them by hand |
+| 2b | New concepts for five units chosen by the designer (D-A21): Ectoplasm Blob, Rainbow Hydra, Flytrap, Static Cat, Thunder Beetle | 5 | **Done, in `assets/`** (designer approved; the designer will repaint over them) |
 | 5 | UI kit: all buttons, panels, chip, tooltip, slots, Power / Count boxes, HP frame, two new frames, rings drawn in code, theme | 22 written (2 new) | **Done**, in `assets/ui` |
 | 6a | VFX | 8 | **Cut** — the proposal (a rebuilt aura ring and flame crown, two-tone particles) was rejected as worse than the hand-placed frames; the recipes were restored unchanged (§7.2) |
 | 6b | Dice extras (`die_body_wild`, `die_roll`, select / bound / shackle rings), small glyphs and pips, `grave_bell`, `death_knell` | ~22 | Not started |

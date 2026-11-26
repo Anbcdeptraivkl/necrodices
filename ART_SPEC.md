@@ -151,8 +151,8 @@ The crowd mini of an element is the brief for its Tier 1 unit: the unit is the m
 | SKELETON_WARRIOR | Small skeleton raising a chipped short sword; ribcage visible | Bone (+M2 blade accent) |
 | FIRE_IMP | Tiny horned imp with flame tail, mischievous grin | Fire |
 | FROST_BAT | Round bat with icicle-shard wings | Ice |
-| PUMPKINLING | Small unlit pumpkin sprout walking on vine legs, cute face | Leaf (+F1 body accent ≤ 30%) |
-| VOLT_GHOST | Sheet ghost with zigzag tail and spark pixels | Volt (+N7) |
+| PUMPKINLING | "Flytrap": jaw lobes with angry sockets, an `R1` mouth with `N7` teeth, a stem on two base leaves | Leaf (+R1 / N7 mouth) |
+| VOLT_GHOST | "Static Cat": a Halloween cat seen from the side, back arched, a front-facing head with pointed ears, a zigzag tail standing up; head, body and tail are separate parts | Volt |
 | HAUNTED_ARMOR | Empty knight helm + breastplate, glowing eyes in visor slit | Metal (+V2 eye glow) |
 | FLAME_SKULL | Floating skull wreathed in flames | Bone 60 / Fire 30 |
 | SCARECROW | Straw scarecrow, skull face, stitched hat | Bone 60 / Leaf 30 |
@@ -161,8 +161,8 @@ The crowd mini of an element is the brief for its Tier 1 unit: the unit is the m
 | JACK_O_LANTERN | Big **lit** carved pumpkin head (fire inside), vine body, menacing grin — must not read as Pumpkinling | Fire 60 / Leaf 30 |
 | BOG_WITCH | Hunched witch with mossy hat and frosted staff | Ice 60 / Leaf 30 |
 | STORM_BANSHEE | Wailing spirit, ice-blue body, hair streaming as lightning | Ice 60 / Volt 30 |
-| TESLA_SPIDER | Clockwork spider with glowing coil on its back | Metal 60 / Volt 30 |
-| WISP | Floating flame orb with a smaller orbiting spark — **mask file**, see §4.3 | Mask |
+| TESLA_SPIDER | "Thunder Beetle": a rhinoceros beetle seen from the side, metal dome, head low in front, a horn that sparks at the tip, three legs showing | Metal 60 / Volt 30 |
+| WISP | "Ectoplasm Blob": grounded goo with a dot face; body in the primary ramp, bubbles in the secondary — **mask file**, see §4.3 | Mask |
 | LICH | Robed skeleton mage, crown, staff with skull | Bone + `N4` robe + `G1` crown |
 | HEADLESS_HORSEMAN | Headless rider on a tiny skeletal horse, holding a flaming pumpkin | Bone / Fire / Leaf |
 | STITCHED_GOLEM | Hulking patchwork golem with metal plates and lightning in its stitches. **No flat-top head, no neck bolts** (IP, §12) | Metal / Volt / Bone |
@@ -173,7 +173,7 @@ The crowd mini of an element is the brief for its Tier 1 unit: the unit is the m
 | MANDRAKE_BRUTE | Hulking root creature, leaf crown, `S0` roots (elite) | Leaf |
 | THUNDER_GHOUL | Hunched ghoul crackling with sparks (elite) | Volt |
 | GARGOYLE | Stone / iron gargoyle with folded wings (elite) | Metal |
-| PHANTOM_PARADE | Candle-lit procession of 3 tiny ghosts in element colours (rainbow, floating) | mixed |
+| PHANTOM_PARADE | "Rainbow Hydra": three serpents coiled on the ground, full 16×16 like the Elites; one part per serpent with its own `N0` ring | `I1` / `F1` / `L1` serpents, `B2` belly stripes and horns, `V1` eyes (6 colours, 5 elements) |
 
 ### 4.2b Legends — 32×32 (Quintet)
 - Sheet `64×32`, 2 frames (idle + breathing squash), lowest opaque row `y = 31`, max 12 colours,
@@ -390,7 +390,7 @@ y 270 └──────────────┴────────�
 | Loadout | left column, rest of the height | GEAR (owned gear icons) and DICE (one face tile per die: its rune face, else its best non-BONE face; click → Dice Inspector) |
 | Hunter | centre: name y 1, HP bar y 12 (160×7), HP text y 20; the 32×32 hunter stands **on the ground** below them (feet at stage y 80, a 24×2 `N0` shadow), never on the village roofline | HP bar shows army + preview as the `G1` segment |
 | Banner / slam | centred, just above the army (stage y ~88) | Combo banner "TRIO Lv2" (`G1`), strength slam "P × C = S", result banners |
-| Battlefield | centre, between HP text and tray | Squads in columns, centred when they do not fill it; horde squads = soldiers, single / legend = one body + aura |
+| Battlefield | centre, between HP text and tray | Squads in columns, centred when they do not fill it; horde squads = soldiers, single / legend = one body and its Count badge |
 | Dice tray | bottom of the centre column, dice 20×23, gap 8 (room for the ×1.4 scoring punch: 8 dice = 216 px) | All dice (5–8). Picked dice raised with the `G1` ring; shackled dice dimmed |
 | Counters | 356, 28 | SUMMON n / REROLL n chips |
 | Pick tray | 356, ~52, 120 | Header "CURRENT DICE" (muted, left, like "GROUPS"), the picked dice in pick order, combo + level and the preview `P × C = S` (`G1`) once a combo forms; no hint text |
@@ -601,7 +601,7 @@ Counters tick by interpolating displayed value over the step duration (GAME_SPEC
 | Dice roll (v2) | Every die tumbles; each lands at its own random time 0.35–0.9 s, one die always last; a small hop and a click per landing |
 | Number pop (v2) | Each scored die / rune / trinket step pops its label (`+5 Power` `I1`, `+3 Count` `R1`) above the die or trinket: punch ×1.6 → 1, rising 10 px and fading |
 | Scoring dice (v2) | During a summon the summoned dice stay raised: scoring ones with the lit ring, unscored ones at 45 % alpha. The die being scored punches ×1.4 → 1 (never touching its neighbours), flashes white and shakes ±1 px; the trinket whose turn it is wobbles ±2 px. Rest look is exact again when playback ends or is skipped |
-| Aura tiers (v2) | Single units and legends: Count ≥ 10 → `vfx/aura` ring tinted with the element light colour; ≥ 40 → + `vfx/flame` crown; ≥ 160 → flame ×2 |
+| Burning score (D-P02) | No aura on the battlefield. While the shown group would finish the hunter (army before it + Power × Count, the army, or the projected damage ≥ HP) the Power and Count boxes burn like Balatro's chips / mult (`fx/score_fire.gdshader`). The fire rect is each box's first child: 10 rows above the box plus the box's top outline row, which the fire paints in the face colour, so box and flames share one `N0` outline. The fire is a height per column, so it is always one solid piece (no floating pixels, no holes): a rising noise field, with tongues on a 7 px grid (big and small alternate, each bobs and sways) and dips between them, so the top never becomes a flat shelf. The box's corner cut, continued upward, limits every column (corners close in one line); the tallest column is 7 rows, never cut by the rect. Colours by shape: face rim, 3-row mid layer, hot core at the roots. Nothing is drawn inside the box: the number stays clear. The score panel keeps 8 px of room above the boxes (`FireRoom`), so the tips stay clear of its top border. Colours face / mid / hot: Power `I1` / `I2` / `N7`, Count `R1` / `F1` / `F2`. Higher heat (how far the HP is passed) = taller, wilder tongues. Binary alpha, steps at 10 fps; reduce motion freezes it. Review: `tools\screenshot.cmd blaze <out> 480x270 --frames=40 --heat=<0..1>` records frame-exact shots |
 | Charge (v2) | One squad at a time flies at the hunter (3 waves), impact flash + shake, the HP bar drains by that squad's share, `-damage` pops just above the hunter's canvas (never over its face) |
 | Result (v2) | Win: dissolve, `$` burst, banner "THE HUNTER FALLS!"; loss: the hunter laughs (fast idle), the army drifts and fades, banner "THE HUNTERS PREVAIL" |
 
@@ -615,8 +615,8 @@ VFX sprites (`vfx/`):
 | `coin.png` | 24×6 (4 × 6×6) | Spinning coin |
 | `soul.png` | 12×6 (2 × 6×6) | Soul wisp for SUMMON counters |
 | `impact_ring.png` | 48×16 (3 × 16×16) | Impact ring |
-| `aura.png` | 160×40 (4 × 40×40) | Enraged boss aura, `R1/R0`; also the tinted unit aura |
-| `flame.png` | 128×32 (4 × 32×32) | Flame crown in `N7/N6/N5`, tinted per element at runtime |
+| `aura.png` | 160×40 (4 × 40×40) | Enraged boss aura, `R1/R0` |
+| `flame.png` | 128×32 (4 × 32×32) | Flame crown in `N7/N6/N5`; not drawn since D-P02 (kept for a later use) |
 
 ---
 

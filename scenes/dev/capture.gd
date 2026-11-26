@@ -7,7 +7,8 @@ extends Node
 ## command line overrides a preset's hunter, its rules follow the enemy row); `squads` summons played by the balance bot's pick through the screen's own
 ## handlers; `pick` leaves the last pick unsummoned; `roll` presses ROLL; `wait` = seconds of
 ## playback before the shot (`--wait=<s>` overrides it; `--time_scale=0.1` slows the game so a
-## 0.1 s punch can be caught). Saves go to user://sav_capture.
+## 0.1 s punch can be caught). `--frames=N` records N frame-exact shots of the burning score
+## (`--heat=<0..1>` overrides its heat). Saves go to user://sav_capture.
 
 const PRESETS := {
 	"title": {"screen": "title"},
@@ -35,6 +36,9 @@ const PRESETS := {
 	"shop": {"screen": "shop", "seed": "CAPTURE5", "relics": ["RATTLE_DRUM", "OVERGROWTH"], "money": 23,
 		"consumables": ["IRON_DRAUGHT"], "dice": 7, "runes": true, "gear": ["GRAVE_BELL", "LOADED_CUP"]},
 	"shop_tip": {"screen": "shop", "seed": "CAPTURE5", "money": 23, "hover": "Gear", "wait": 0.8},
+	# Burning score (D-P02): the picked group would finish the hunter.
+	"blaze": {"screen": "encounter", "seed": "CAPTURE1", "squads": 1, "pick": true, "hp": 0.1, "wait": 1.0},
+	"blaze_big": {"screen": "encounter", "seed": "CAPTURE1", "squads": 1, "pick": true, "hp": 0.04, "wait": 1.0},
 	# Pressed button (ART_SPEC §7): the slab sinks 2 px; `title_hover` shows the hovered one.
 	"title_press": {"screen": "title", "hover": "HowToPlay", "press": true, "wait": 0.5},
 	"shop_coffer": {"screen": "shop", "seed": "CAPTURE7", "money": 23, "coffer": "COFFER_POTION_JUMBO"},
@@ -131,12 +135,35 @@ func _capture() -> void:
 			down.position = motion.position
 			Input.parse_input_event(down)
 	await get_tree().create_timer(float(_args.get("wait", preset.get("wait", 0.6)))).timeout
-	await RenderingServer.frame_post_draw
-	var img := get_viewport().get_texture().get_image()
 	var out: String = _args.get("out", "captures/capture.png")
-	img.save_png(ProjectSettings.globalize_path("res://") + out)
-	print("captured %s %s" % [out, img.get_size()])
+	if _args.has("frames"):
+		await _record(out, int(_args["frames"]))
+	else:
+		await RenderingServer.frame_post_draw
+		var img := get_viewport().get_texture().get_image()
+		img.save_png(ProjectSettings.globalize_path("res://") + out)
+		print("captured %s %s" % [out, img.get_size()])
 	get_tree().quit()
+
+
+## `--frames=N`: N shots of the burning score, one per 0.1 s step of its clock (set directly, so no
+## step is skipped or doubled); `--heat=<0..1>` overrides its heat. Saved as <out>_000.png ...
+func _record(out: String, frames: int) -> void:
+	var fires: Array[ShaderMaterial] = []
+	for fire_name in ["PowerFire", "CountFire"]:
+		var node := get_tree().current_scene.find_child(fire_name, true, false) as CanvasItem
+		if node != null and node.material is ShaderMaterial:
+			fires.append(node.material)
+	for k in frames:
+		for m in fires:
+			m.set_shader_parameter(&"clock", k * 0.1 + 0.05)
+			if _args.has("heat"):
+				m.set_shader_parameter(&"heat", float(_args["heat"]))
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		var path := "%s_%03d.png" % [out.trim_suffix(".png"), k]
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://") + path)
+	print("recorded %d frames to %s_*.png" % [frames, out.trim_suffix(".png")])
 
 
 ## `--art=<dir>`: shows proposed art in the game without writing assets/ (ART_SPEC §9.4). Every

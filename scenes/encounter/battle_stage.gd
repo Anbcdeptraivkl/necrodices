@@ -239,7 +239,6 @@ func charge(t: Tween, gi: int, share: float, hp_before: float, hp_after: float, 
 	_slam.visible = false
 	_banner.visible = false
 	var sprites := _horde.group_sprites(gi)
-	sprites.append_array(_horde.group_auras(gi))
 	_horde.set_lunging(true)
 	# The hunter in battlefield coordinates (the horde draws there).
 	var target := (_enemy.position + Vector2(8, 8) - _field.position).round()
@@ -381,7 +380,7 @@ func _pulse_relic(relic_id: String, t: Tween, dur: float = 0.16) -> void:
 
 func _clone_burst(t: Tween, gi: int) -> void:
 	var punched := 0
-	for s in _horde.group_sprites(gi) + _horde.group_auras(gi):
+	for s in _horde.group_sprites(gi):
 		if reduce_motion and punched >= 1:
 			break
 		t.tween_property(s, "scale", s.scale, POP_TIME).from(s.scale * 1.3)

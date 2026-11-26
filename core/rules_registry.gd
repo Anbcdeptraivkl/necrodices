@@ -123,7 +123,7 @@ static func _validate_units(db: ContentDb, errors: PackedStringArray) -> void:
 			if not by.has(e):
 				errors.append("units: no %s unit for %s" % [kind, e])
 	if db.parade_unit == "" or db.wisp_unit == "":
-		errors.append("units: Phantom Parade and Wisp are required")
+		errors.append("units: a PARADE unit and a WISP unit are required")
 
 
 static func _validate_combos(db: ContentDb, errors: PackedStringArray) -> void:

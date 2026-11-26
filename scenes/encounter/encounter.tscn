@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scenes/encounter/encounter_screen.gd" id="1_screen"]
 [ext_resource type="Texture2D" path="res://assets/bg/bg_battle.png" id="2_bg"]
@@ -10,9 +10,16 @@
 [ext_resource type="Shader" path="res://fx/enemy.gdshader" id="9_shader"]
 [ext_resource type="Script" path="res://fx/presentation_queue.gd" id="10_queue"]
 [ext_resource type="Script" path="res://ui/components/overlay_host.gd" id="11_overlay"]
+[ext_resource type="Shader" path="res://fx/score_fire.gdshader" id="12_fire"]
 
 [sub_resource type="ShaderMaterial" id="enemy_mat"]
 shader = ExtResource("9_shader")
+
+[sub_resource type="ShaderMaterial" id="power_fire_mat"]
+shader = ExtResource("12_fire")
+
+[sub_resource type="ShaderMaterial" id="count_fire_mat"]
+shader = ExtResource("12_fire")
 
 [node name="Encounter" type="Control"]
 layout_mode = 3
@@ -93,6 +100,11 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
 
+[node name="FireRoom" type="Control" parent="Left/ScorePanel/VBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+
 [node name="Row" type="HBoxContainer" parent="Left/ScorePanel/VBox"]
 layout_mode = 2
 mouse_filter = 2
@@ -104,6 +116,14 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(48, 14)
 layout_mode = 2
 theme_type_variation = &"PowerBox"
+
+[node name="PowerFire" type="ColorRect" parent="Left/ScorePanel/VBox/Row/PowerBox"]
+unique_name_in_owner = true
+visible = false
+top_level = true
+material = SubResource("power_fire_mat")
+layout_mode = 2
+mouse_filter = 2
 
 [node name="Power" type="Label" parent="Left/ScorePanel/VBox/Row/PowerBox"]
 unique_name_in_owner = true
@@ -120,6 +140,14 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(48, 14)
 layout_mode = 2
 theme_type_variation = &"CountBox"
+
+[node name="CountFire" type="ColorRect" parent="Left/ScorePanel/VBox/Row/CountBox"]
+unique_name_in_owner = true
+visible = false
+top_level = true
+material = SubResource("count_fire_mat")
+layout_mode = 2
+mouse_filter = 2
 
 [node name="Count" type="Label" parent="Left/ScorePanel/VBox/Row/CountBox"]
 unique_name_in_owner = true
@@ -151,6 +179,8 @@ text = "ARMY"
 unique_name_in_owner = true
 layout_mode = 2
 text = "0 / 0"
+
+
 
 [node name="Essence" type="HBoxContainer" parent="Left"]
 unique_name_in_owner = true

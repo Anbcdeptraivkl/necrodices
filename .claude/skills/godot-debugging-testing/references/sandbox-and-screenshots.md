@@ -37,8 +37,9 @@ How it must work:
    `await`, so the run hangs forever with no capture and no error.
 4. Wait for layout and tweens (e.g. 60 frames, or until the presentation queue is idle), then
    save and `quit()`.
-5. Suppress any "fit window / go fullscreen" logic for the capture process, and make the window
-   borderless, small and no-focus so it cannot take over the screen or steal keyboard input.
+5. Suppress any "fit window / go fullscreen" logic for the capture process, and launch the window
+   off every screen (`--position -20000,-20000` before the scene path): the PNG comes from the
+   viewport, so nothing needs to be visible, and the user's desktop is never covered.
 6. Park the mouse (warp to a corner) first, or whatever it hovers has a tooltip open in the shot.
 7. Use the console binary so a failed capture prints something.
 8. To catch a transient (a 0.1 s punch or shake), slow the game rather than guessing the

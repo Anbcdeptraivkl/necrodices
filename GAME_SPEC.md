@@ -140,8 +140,8 @@ it appeared in 45% of rolls.
 | Quintet X | the Legend of X |
 
 Units carry no stats in v2; combos do. **Horde** units (T1, hybrid, Wisp) show Count soldiers;
-**single** units (Elite, Ritual, Parade) and **legends** show one big body whose aura grows
-with Count (ART_SPEC §10).
+**single** units (Elite, Ritual, Parade) and **legends** show one big body and a Count badge;
+a group that would finish the hunter sets the Power / Count boxes on fire (ART_SPEC §10, D-P02).
 
 ### 4.5 Battle state machine
 
@@ -460,8 +460,7 @@ Coffer, Spoils, Confirm, How to Play.
 
 Chain speed-up (Balatro feel): within each stage of a summon — the combo's dice shakes, the dice stage (points, runes, held runes), the trinket stage — every step is 5 % shorter than the one before (× 0.95ⁿ), never below half its base time, so a long chain plays at most twice as fast (≈ 10–14 steps in). A summon has no further cap; the resolve is compressed to ≤ 5 s at ×1. Visible soldiers
 per horde squad: `c` up to 12, then `12 + floor(6 log2(c / 12))`, cap 40; tiers by total
-(≤ 60 full sprites, ≤ 240 minis, else LEGION banners). Single units: aura tier by Count
-(≥ 10, ≥ 40, ≥ 160).
+(≤ 60 full sprites, ≤ 240 minis, else LEGION banners). Single units: one body, no aura (D-P02).
 
 ---
 

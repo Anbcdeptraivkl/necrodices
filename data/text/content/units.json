@@ -12,12 +12,12 @@
     "lore": "Hangs upside down until its feet freeze to the ceiling. Then just hangs."
   },
   "PUMPKINLING": {
-    "name": "Pumpkinling",
-    "lore": "Not carved yet and very worried about October 31st."
+    "name": "Flytrap",
+    "lore": "Eats flies. Would rather eat hunters."
   },
   "VOLT_GHOST": {
-    "name": "Volt Ghost",
-    "lore": "Haunts power lines. Its favourite word is 'BZZT'."
+    "name": "Static Cat",
+    "lore": "Pet it once and your hair stands up for a week."
   },
   "HAUNTED_ARMOR": {
     "name": "Haunted Armor",
@@ -52,12 +52,12 @@
     "lore": "Her wail comes with thunder, frost and an unpaid electricity bill."
   },
   "TESLA_SPIDER": {
-    "name": "Tesla Spider",
-    "lore": "Eight legs, one coil, zero respect for wiring codes."
+    "name": "Thunder Beetle",
+    "lore": "Its horn is a lightning rod. It is very proud of this."
   },
   "WISP": {
-    "name": "Wisp",
-    "lore": "Whatever was left over. Glows in the colour of your bad roll."
+    "name": "Ectoplasm Blob",
+    "lore": "Whatever was left over. Wobbles in the colour of your bad roll."
   },
   "HEADLESS_HORSEMAN": {
     "name": "Headless Horseman",
@@ -124,7 +124,7 @@
     "lore": "A siege engine that learned to march and forgot how to stop."
   },
   "PHANTOM_PARADE": {
-    "name": "Phantom Parade",
-    "lore": "A candle-lit procession of tiny ghosts. Everyone is invited. Nobody leaves."
+    "name": "Rainbow Hydra",
+    "lore": "Three heads, five elements, zero agreement."
   }
 }
