@@ -107,9 +107,9 @@ func music(track: String) -> void:
 	_music_tween.chain().tween_callback(_stop_faded_players)
 
 
-## Call on the first user gesture (title screen click). Starts any music requested before.
+## Call on the first user gesture (title screen click). Headless runs have no audio output.
 func unlock() -> void:
-	if _unlocked:
+	if _unlocked or DisplayServer.get_name() == "headless":
 		return
 	_unlocked = true
 	set_process_input(false)

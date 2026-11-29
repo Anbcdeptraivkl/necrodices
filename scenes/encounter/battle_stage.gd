@@ -21,12 +21,10 @@ var _enemy_id := ""
 var _hp := 1.0
 var _hurt := false
 var _time := 0.0
-var _aura_on := false
 var _laughing := false
 var _popups: Array[Label] = []
 var _next_popup := 0
 @onready var _enemy: TextureRect = %Enemy
-@onready var _aura: TextureRect = %Aura
 @onready var _name: Label = %EnemyName
 @onready var _hp_bar: HpBar = %HpBar
 @onready var _hp_label: Label = %HpLabel
@@ -60,13 +58,10 @@ func setup(p_db: ContentDb, entry: Dictionary, hp: float) -> void:
 	_hp = hp
 	var rules: Array = entry["rules"]
 	var enraged := rules.has("ENRAGED")
-	_name.text = db.boss_rules["ENRAGED"]["name"] + " " + db.enemies[_enemy_id]["name"] if enraged \
-		else db.enemies[_enemy_id]["name"]
-	_mat.set_shader_parameter(&"enraged", 1.0 if enraged else 0.0)
+	_name.text = InfoText.hunter_title(db, _enemy_id, enraged)
+	_name.add_theme_color_override(&"font_color", Art.hunter_name_colour(entry["role"], enraged))
 	_mat.set_shader_parameter(&"dissolve", 0.0)
 	_mat.set_shader_parameter(&"flash", 0.0)
-	_aura_on = enraged
-	_aura.visible = enraged
 	_hp_bar.max_hp = hp
 	_hp_bar.shown_hp = hp
 	_set_hp_text(hp)
@@ -134,8 +129,6 @@ func _process(delta: float) -> void:
 		return
 	var f := 2 if _hurt else int(_time * ENEMY_FPS * (3.0 if _laughing else 1.0)) % 2
 	_enemy.texture = Art.enemy(_enemy_id, f)
-	if _aura_on:
-		_aura.texture = Art.vfx("aura", 40, int(_time * 8.0) % 4)
 
 
 # --- CombatView -------------------------------------------------------------------------

@@ -152,7 +152,7 @@ The crowd mini of an element is the brief for its Tier 1 unit: the unit is the m
 | FIRE_IMP | Tiny horned imp with flame tail, mischievous grin | Fire |
 | FROST_BAT | Round bat with icicle-shard wings | Ice |
 | PUMPKINLING | "Flytrap": jaw lobes with angry sockets, an `R1` mouth with `N7` teeth, a stem on two base leaves | Leaf (+R1 / N7 mouth) |
-| VOLT_GHOST | "Static Cat": a Halloween cat seen from the side, back arched, a front-facing head with pointed ears, a zigzag tail standing up; head, body and tail are separate parts | Volt |
+| VOLT_GHOST | "Static Cat": a cat in profile with pointed ears, a short muzzle and a raised hook tail (D-A23) | Neutral purple with Volt eye and tail tip |
 | HAUNTED_ARMOR | Empty knight helm + breastplate, glowing eyes in visor slit | Metal (+V2 eye glow) |
 | FLAME_SKULL | Floating skull wreathed in flames | Bone 60 / Fire 30 |
 | SCARECROW | Straw scarecrow, skull face, stitched hat | Bone 60 / Leaf 30 |
@@ -161,7 +161,7 @@ The crowd mini of an element is the brief for its Tier 1 unit: the unit is the m
 | JACK_O_LANTERN | Big **lit** carved pumpkin head (fire inside), vine body, menacing grin — must not read as Pumpkinling | Fire 60 / Leaf 30 |
 | BOG_WITCH | Hunched witch with mossy hat and frosted staff | Ice 60 / Leaf 30 |
 | STORM_BANSHEE | Wailing spirit, ice-blue body, hair streaming as lightning | Ice 60 / Volt 30 |
-| TESLA_SPIDER | "Thunder Beetle": a rhinoceros beetle seen from the side, metal dome, head low in front, a horn that sparks at the tip, three legs showing | Metal 60 / Volt 30 |
+| TESLA_SPIDER | "Scarab": Egyptian scarab from above, with paired legs, a seam down the closed wing cases and a golden solar disc (D-A23) | Metal, Volt legs and a gold disc |
 | WISP | "Ectoplasm Blob": grounded goo with a dot face; body in the primary ramp, bubbles in the secondary — **mask file**, see §4.3 | Mask |
 | LICH | Robed skeleton mage, crown, staff with skull | Bone + `N4` robe + `G1` crown |
 | HEADLESS_HORSEMAN | Headless rider on a tiny skeletal horse, holding a flaming pumpkin | Bone / Fire / Leaf |
@@ -252,7 +252,9 @@ hunter) after `godot --headless --import`.
 | BOSS_INQUISITOR | Tall red hat with a big open eye — the hat is the real Inquisitor, the small man below just carries it; red robe with cream trim | R0 / R1 + N7 |
 | SHOPKEEPER_UNDERTAKER | Skeletal merchant in top hat behind a coffin counter (2 frames, 64×32 sheet) | N4 + G1 |
 
-**Enraged** (Night 8): no new sprite. Runtime: modulate toward `R1` 35%, 1 px `R1` outline shader, `vfx/aura` loop behind.
+**Hunter title colour** on Night Map and Battle (D-P03): Mob `N7`, Champion `I2`, Boss `G1`,
+Enraged `R1` with the Enraged prefix and any leading `The ` dropped. Hunters keep their painted sprite colours and use hit
+flash and defeat dissolve during combat.
 
 ### 4.6 Dice & faces
 
@@ -567,6 +569,9 @@ Counters tick by interpolating displayed value over the step duration (GAME_SPEC
 - Colour-count limits per category (units 7, minis 4, enemies 12, icons 6).
 - Icons: 1 px transparent border. Units: lowest opaque pixel on row 15 (unless flagged `floating` with shadow row). Enemies: row 31.
 - No fully transparent frames.
+- Palette (except mask keys), colour count, icon border and baseline/shadow checks are style
+  rules. The validator reports those issues as ignored for designer-owned files (§9.4). The
+  layout, RGBA/binary alpha, mask keys and non-empty frames remain mandatory for every asset.
 
 ### 9.4 Ownership and proposals
 
@@ -615,7 +620,7 @@ VFX sprites (`vfx/`):
 | `coin.png` | 24×6 (4 × 6×6) | Spinning coin |
 | `soul.png` | 12×6 (2 × 6×6) | Soul wisp for SUMMON counters |
 | `impact_ring.png` | 48×16 (3 × 16×16) | Impact ring |
-| `aura.png` | 160×40 (4 × 40×40) | Enraged boss aura, `R1/R0` |
+| `aura.png` | 160×40 (4 × 40×40) | Legacy art sheet kept in the manifest. Unused by gameplay (D-P03) |
 | `flame.png` | 128×32 (4 × 32×32) | Flame crown in `N7/N6/N5`; not drawn since D-P02 (kept for a later use) |
 
 ---

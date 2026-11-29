@@ -161,64 +161,26 @@ PUMPKINLING = [
     "................",
 ]
 
-# Static Cat (D-A21), after 16 px cat references: a front-facing head with pointed ears on an
-# arched side-view body, a zigzag tail standing up; three parts so the head keeps its N0 ring.
-CAT_TAIL = [
+# Static Cat in profile: pointed ears, a short muzzle and a raised hook tail.
+STATIC_CAT = [
     "................",
-    "................",
-    "..w.............",
-    ".ww.............",
-    ".w..............",
-    ".ww.............",
-    "..w.............",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-]
-
-CAT_BODY = [
-    "................",
-    "................",
-    "................",
-    "....w.w.........",
-    "...wwwww........",
-    "..wVVVVVw.......",
-    ".wVVVVVVVv......",
-    ".wVVVVVVVVv.....",
-    ".wVVVVVVVVVv....",
-    "..vVVVVVVVVv....",
-    "..wV.....wVv....",
-    "..wV.....wVv....",
-    "..wV.....wVv....",
-    "..wV.....wVv....",
-    "..vv.....vv.....",
+    "..V.............",
+    ".V5......5..5...",
+    ".5.......55.55..",
+    ".5.......55554..",
+    ".55.....555V54..",
+    "..5.....4555554.",
+    "..55...5555544..",
+    "...5555555544...",
+    "....555555554...",
+    "....455555554...",
+    "....455444454...",
+    "....45...454....",
+    "....45....54....",
+    "....44....44....",
     "................",
 ]
 
-CAT_HEAD = [
-    "................",
-    "................",
-    "........w...w...",
-    "........wV.wVv..",
-    "........wVVVVv..",
-    "........w#VV#v..",
-    "........wVV#Vv..",
-    ".........vVVv...",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-]
 
 HAUNTED_ARMOR = [
     "................",
@@ -374,26 +336,26 @@ STORM_BANSHEE = [
     "................",
 ]
 
-# Thunder Beetle (D-A21), after side-view beetle references: a metal dome, head low in front,
-# a rhinoceros horn that sparks at the tip, three legs showing; volt spots on the shell.
-TESLA_SPIDER = [
+# Scarab from above: solar disc between the forelegs and a seam down the wing cases.
+SCARAB = [
     "................",
-    "................",
-    ".............w..",
-    "............wVw.",
-    ".............u..",
-    "............uT..",
-    "....uuuuu...uT..",
-    "..uuTTTTTu..uT..",
-    ".uTTTVTTTTTuuTT.",
-    ".uTTTTTTTVTtTT#t",
-    ".uTVTTTTTTTtTTTt",
-    ".tTTTTTTTTTttTt.",
-    "..ttttttttttt...",
-    "...T...T...T....",
-    "..TT..TT..TT....",
+    "......OOO.......",
+    "...v..OOO..v....",
+    "...VV..v..VV....",
+    "....VTtttTV.....",
+    ".....TuuuT......",
+    "..t.TTTuTTT.t...",
+    "..VVTuT#TTTVV...",
+    "....uTT#TTt.....",
+    "....uTT#TTt.....",
+    "..VVTTT#TTTVV...",
+    "..v..TT#TT..v...",
+    ".....tT#Tt......",
+    "......TTT.......",
+    ".......t........",
     "................",
 ]
+
 
 # Ectoplasm Blob (D-A21): grounded goo with a dot face; primary ramp body, secondary ramp bubbles.
 WISP_MASK = [
@@ -813,7 +775,7 @@ ASSETS = {
     "fire_imp": lambda: grounded(FIRE_IMP),
     "frost_bat": lambda: floating(FROST_BAT),
     "pumpkinling": lambda: grounded(PUMPKINLING),
-    "volt_ghost": lambda: grounded_parts(CAT_TAIL, CAT_BODY, CAT_HEAD),
+    "volt_ghost": lambda: grounded(STATIC_CAT),
     "haunted_armor": lambda: grounded(HAUNTED_ARMOR),
     "flame_skull": lambda: floating(FLAME_SKULL),
     "scarecrow": lambda: grounded(SCARECROW),
@@ -822,7 +784,7 @@ ASSETS = {
     "jack_o_lantern": lambda: grounded(JACK_O_LANTERN),
     "bog_witch": lambda: grounded(BOG_WITCH),
     "storm_banshee": lambda: floating(STORM_BANSHEE),
-    "tesla_spider": lambda: grounded(TESLA_SPIDER),
+    "tesla_spider": lambda: grounded(SCARAB),
     "wisp_mask": lambda: grounded(WISP_MASK),
     "lich": lambda: grounded(LICH),
     "headless_horseman": lambda: grounded(HEADLESS_HORSEMAN),

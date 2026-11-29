@@ -66,6 +66,15 @@ static func kind_colour(kind: String) -> Color:
 	return PALETTE[KIND_COLOURS.get(kind, "N7")]
 
 
+static func hunter_name_colour(role: String, enraged: bool) -> Color:
+	if enraged:
+		return PALETTE["R1"]
+	match role:
+		"CHAMPION": return PALETTE["I2"]
+		"BOSS": return PALETTE["G1"]
+	return PALETTE["N7"]
+
+
 static func element_colour(element: String, step: int = 1) -> Color:
 	return PALETTE["%s%d" % [ELEMENT_RAMP[element], step]]
 

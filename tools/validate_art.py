@@ -1,4 +1,4 @@
-"""Validate every art file against assets/manifest.json (ART_SPEC §9.3). Exit 1 on any problem.
+"""Validate every art file against assets/manifest.json (ART_SPEC §9.3). Exit 1 on any blocking problem.
 
     python tools/validate_art.py
 
@@ -25,6 +25,7 @@ import sys
 
 from PIL import Image
 
+from art_lock import load as load_generated, pixel_hash
 from palette import HALLOW32, HALLOW32_RGB, MASK_RGB, ROOT, TINT_WHITE, hex_to_rgb
 
 MANIFEST = ROOT / "assets" / "manifest.json"
@@ -43,7 +44,7 @@ N0 = hex_to_rgb(HALLOW32["N0"])
 WHITE = hex_to_rgb(TINT_WHITE)
 
 
-def check_entry(e: dict) -> list[str]:
+def check_entry(e: dict, ignored: list[str]) -> list[str]:
     path = ROOT / e["path"]
     if not path.exists():
         return ["missing"]
@@ -63,6 +64,9 @@ def check_entry(e: dict) -> list[str]:
         probs.append(f"width {w} not {e['frames']} frames of {fw}")
         return probs
 
+    # Generator ownership uses the same visible-pixel hash as the overwrite lock.
+    designer_art = load_generated().get(e["id"]) != pixel_hash(img)
+    style = ignored if designer_art else probs
     px = img.load()
     flags = set(e.get("flags", []))
     allowed = MASK_RGB if "mask" in flags else HALLOW32_RGB
@@ -87,17 +91,18 @@ def check_entry(e: dict) -> list[str]:
     if bad_colours:
         sample = ", ".join("#%02x%02x%02x" % c for c in sorted(bad_colours)[:5])
         what = "mask key colours" if "mask" in flags else "Hallow32"
-        probs.append(f"{len(bad_colours)} colour(s) not in {what}: {sample}")
+        palette_issues = probs if "mask" in flags else style
+        palette_issues.append(f"{len(bad_colours)} colour(s) not in {what}: {sample}")
     cat = e["category"]
     limit = COLOUR_LIMITS.get(cat)
     if limit and len(colours) > limit:
-        probs.append(f"{len(colours)} colours > {limit} allowed for {cat}")
+        style.append(f"{len(colours)} colours > {limit} allowed for {cat}")
 
     if cat in BORDER_ICONS:
         border = [(x, 0) for x in range(w)] + [(x, h - 1) for x in range(w)] + \
                  [(0, y) for y in range(h)] + [(w - 1, y) for y in range(h)]
         if any(px[x, y][3] for x, y in border):
-            probs.append("icon needs a 1 px transparent border")
+            style.append("icon needs a 1 px transparent border")
 
     for f in range(e["frames"]):
         ox = f * fw
@@ -107,13 +112,13 @@ def check_entry(e: dict) -> list[str]:
             continue
         want = FEET_ROW.get(cat)
         if want is not None and rows[-1] != want:
-            probs.append(f"frame {f}: lowest opaque row {rows[-1]}, expected {want}")
+            style.append(f"frame {f}: lowest opaque row {rows[-1]}, expected {want}")
         if "floating" in flags and cat == "unit":
             run = [x for x in range(ox, ox + fw) if px[x, 15][3]]
             contiguous = bool(run) and run[-1] - run[0] + 1 == len(run)
             all_n0 = all(px[x, 15][:3] == N0 for x in run)
             if not (4 <= len(run) <= 6 and contiguous and all_n0):
-                probs.append(f"frame {f}: floating shadow row y=15 must be one N0 run of 4-6 px "
+                style.append(f"frame {f}: floating shadow row y=15 must be one N0 run of 4-6 px "
                              f"(got {len(run)} px, contiguous={contiguous}, N0={all_n0})")
     return probs
 
@@ -143,8 +148,11 @@ def main() -> int:
         return 1
     entries = json.loads(MANIFEST.read_text(encoding="utf-8"))["files"]
     problems: list[str] = []
+    ignored: list[str] = []
     for e in entries:
-        problems += [f"{e['path']}: {p}" for p in check_entry(e)]
+        style_exceptions: list[str] = []
+        problems += [f"{e['path']}: {p}" for p in check_entry(e, style_exceptions)]
+        ignored += [f"{e['path']}: {p}" for p in style_exceptions]
     problems += check_palette()
 
     expected = {e["path"] for e in entries} | {PALETTE_PNG}
@@ -155,12 +163,14 @@ def main() -> int:
         if rel not in expected:
             problems.append(f"{rel}: unexpected file (not in manifest)")
 
+    for p in ignored:
+        print(f"IGNORED (designer art): {p}")
     if problems:
         for p in problems:
             print(p)
         print(f"ART FAILED: {len(problems)} problem(s) in {len(entries)} manifest files")
         return 1
-    print(f"ART OK ({len(entries)} files)")
+    print(f"ART OK ({len(entries)} files, {len(ignored)} designer style exception(s))")
     return 0
 
 

@@ -18,9 +18,9 @@ func show_entry(db: ContentDb, run: RunState, entry: Dictionary, state: int) -> 
 	_enemy_id = entry["enemy"]
 	var role: String = entry["role"]
 	var rules: Array = entry["rules"]
-	_name.text = db.enemies[_enemy_id]["name"]
-	if rules.has("ENRAGED"):
-		_name.text = db.boss_rules["ENRAGED"]["name"] + " " + _name.text
+	var enraged := rules.has("ENRAGED")
+	_name.text = InfoText.hunter_title(db, _enemy_id, enraged)
+	_name.add_theme_color_override(&"font_color", Art.hunter_name_colour(role, enraged))
 	_role.text = db.text("role_" + role.to_lower())
 	_hp.text = db.text("lbl_hp") % Settings.fmt(entry["hp"])
 	%Bounty.text = db.text("lbl_bounty") % Economy.bounty(db, run, role)

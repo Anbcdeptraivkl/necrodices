@@ -70,7 +70,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if not a.begins_with("--"):  # screenshot.cmd also forwards its positional arguments
 			continue
-		var kv := a.trim_prefix("--").split("=")
+		var kv := a.trim_prefix("--").split("=", true, 1)
 		_args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	_detach.call_deferred()
 
@@ -135,20 +135,27 @@ func _capture() -> void:
 			down.position = motion.position
 			Input.parse_input_event(down)
 	await get_tree().create_timer(float(_args.get("wait", preset.get("wait", 0.6)))).timeout
-	var out: String = _args.get("out", "captures/capture.png")
-	if _args.has("frames"):
-		await _record(out, int(_args["frames"]))
-	else:
-		await RenderingServer.frame_post_draw
-		var img := get_viewport().get_texture().get_image()
-		img.save_png(ProjectSettings.globalize_path("res://") + out)
-		print("captured %s %s" % [out, img.get_size()])
-	get_tree().quit()
+	var out := (_args.get("out", "captures/capture.png") as String).replace("\\", "/")
+	if not out.is_absolute_path():
+		out = ProjectSettings.globalize_path("res://" + out)
+	var status := DirAccess.make_dir_recursive_absolute(out.get_base_dir())
+	if status == OK:
+		if _args.has("frames"):
+			status = await _record(out, int(_args["frames"]))
+		else:
+			await RenderingServer.frame_post_draw
+			var img := get_viewport().get_texture().get_image()
+			status = img.save_png(out)
+			if status == OK:
+				print("captured %s %s" % [out, img.get_size()])
+	if status != OK:
+		push_error("capture: cannot write %s (%s)" % [out, error_string(status)])
+	get_tree().quit(0 if status == OK else 1)
 
 
 ## `--frames=N`: N shots of the burning score, one per 0.1 s step of its clock (set directly, so no
 ## step is skipped or doubled); `--heat=<0..1>` overrides its heat. Saved as <out>_000.png ...
-func _record(out: String, frames: int) -> void:
+func _record(out: String, frames: int) -> Error:
 	var fires: Array[ShaderMaterial] = []
 	for fire_name in ["PowerFire", "CountFire"]:
 		var node := get_tree().current_scene.find_child(fire_name, true, false) as CanvasItem
@@ -162,8 +169,11 @@ func _record(out: String, frames: int) -> void:
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		var path := "%s_%03d.png" % [out.trim_suffix(".png"), k]
-		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://") + path)
+		var status := get_viewport().get_texture().get_image().save_png(path)
+		if status != OK:
+			return status
 	print("recorded %d frames to %s_*.png" % [frames, out.trim_suffix(".png")])
+	return OK
 
 
 ## `--art=<dir>`: shows proposed art in the game without writing assets/ (ART_SPEC §9.4). Every

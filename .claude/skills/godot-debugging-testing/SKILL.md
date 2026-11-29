@@ -77,6 +77,14 @@ Screens use autoloads, which are not globals under `--script`, so UI flows run a
 (`button.pressed.emit()`, a component's signal), never by calling model commands directly —
 that is what catches a button wired to the wrong command. Point the save store at a test dir.
 
+## Seeded UI playthroughs
+
+Use stable seeds and drive controls across several scenes to catch failures at the boundaries
+between battle, rewards, shop and Continue. Log seed and stage on failure. Include a replay
+with normal tuning and a separate coverage route with explicit test overrides if reaching
+the last stage otherwise depends on balance. For a silent headless suite, leave the audio
+service locked to avoid dummy-driver playback teardown errors.
+
 ## Routing
 
 - Sandbox scenes, presets as data rows, and the screenshot runner → [references/sandbox-and-screenshots.md](references/sandbox-and-screenshots.md)

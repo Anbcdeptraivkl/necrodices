@@ -460,7 +460,7 @@ Coffer, Spoils, Confirm, How to Play.
 
 Chain speed-up (Balatro feel): within each stage of a summon — the combo's dice shakes, the dice stage (points, runes, held runes), the trinket stage — every step is 5 % shorter than the one before (× 0.95ⁿ), never below half its base time, so a long chain plays at most twice as fast (≈ 10–14 steps in). A summon has no further cap; the resolve is compressed to ≤ 5 s at ×1. Visible soldiers
 per horde squad: `c` up to 12, then `12 + floor(6 log2(c / 12))`, cap 40; tiers by total
-(≤ 60 full sprites, ≤ 240 minis, else LEGION banners). Single units: one body, no aura (D-P02).
+(≤ 60 full sprites, ≤ 240 minis, else LEGION banners). Single units: one body and a Count badge (D-P02). Hunter rank is signalled by title colour (D-P03).
 
 ---
 
@@ -485,12 +485,12 @@ Settings: speed ×1 / ×2 / ×4, volumes, screen shake, reduce motion, number fo
 | V2-M1 | core: faces with points + runes, combos, squad scorer, resolve, battle FSM, economy, market, potions / gems / coffers / gear, data, tests, bot | all core tests + §5.6 fixture pass; bot plays 1,000 runs |
 | V2-M2 | battle screen: roll button, pick tray, squads, resolve; Spoils; Codex | a battle is playable start → spoils with placeholder art |
 | V2-M3 | Crypt Market v2: cards, coffers, gear, coffer overlay | a full run is playable |
-| V2-M4 | art: 13 units, potion / gem / coffer / gear / trinket icons, rune bodies, point badges, aura flames | `ART OK` |
-| V2-M5 | juice: staggered roll, per-die bounce, clone bursts, auras, charge waves, win / lose | captures at ×1 / reduce motion |
+| V2-M4 | art: 32 units, potion / gem / coffer / gear / trinket icons, rune bodies, point badges | `ART OK` |
+| V2-M5 | juice: staggered roll, per-die bounce, clone bursts, burning score, hunter title colours, charge waves, win / lose | captures at ×1 / reduce motion |
 | V2-M6 | balance by bot, web export | §12 targets |
 
 ## 15. Tests (minimum)
 Combo table incl. WILD / TOMB; worked example §5.6; each trinket isolated; rune fixtures
-(glass break, iron held, lucky with forced luck); battle FSM guards; auto-resolve; spoils
+(glass break, iron held, lucky with forced luck); battle FSM guards; early and final Attack; spoils
 lines; market weights, exclusion, reroll cost reset, coffer pick; determinism (same seed +
 inputs ⇒ same run hash); save round-trip.

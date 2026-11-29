@@ -72,6 +72,10 @@ follow the art spec until (or instead of) hand-drawn art. How pixels reach the s
     prototype in the running game through a dev-only load override (the capture tool reads the
     prototype folder over the asset paths for that run), not by copying it into the approved
     folder "just to look".
+- When hand-edited art may override style rules, use the same ownership registry to report
+  those exceptions without failing validation. Keep format, dimensions, frame integrity,
+  and runtime palette-swap keys enforceable for every owner.
+
 13. **Before redoing art to match a designer, measure what the designer changed.** Diff each
     hand-edited file against the recipe it came from (colour count, changed pixels, faces,
     limbs, accents) and write the habits down as rules; rebuild one of their sprites with the

@@ -2,7 +2,7 @@
 
 | Item | Value |
 | --- | --- |
-| Engine | Godot **4.6.3 stable**, standard build, console binary for tools: `C:\Users\admin\Tools\Godot_v4.6.3-stable_win64\Godot_v4.6.3-stable_win64_console.exe` (lookup: `tools/_find_godot.cmd`, override `set GODOT=...`) |
+| Engine | Godot **4.6.3 stable**, standard build, console binary for tools: `C:\Users\admin\Tools\Godot\Godot_v4.6.3-stable_win64_console.exe` (lookup: `tools/_find_godot.cmd`, override `set GODOT=...`) |
 | Language | GDScript only (D-A01) |
 | Renderer | GL Compatibility (D-A03) |
 | Display | 480×270 landscape design canvas, `viewport` stretch, aspect `keep`, integer scale, nearest, pixel snap; `Display` autoload grows the canvas up to 640×300 for non-16:9 windows (D-A08, D-A09) |
@@ -25,7 +25,8 @@ python tools\gen_placeholders.py      :: create MISSING placeholder PNGs (--only
 python tools\validate_art.py          :: ART_SPEC §9.3 checks
 python tools\layout_mockup.py         :: ART_SPEC §6 wireframes -> docs/mockups/
 python tools\skills_index.py --write  :: regenerate the skill index in AGENTS.md
-tools\ui_test.cmd                     :: UI smoke tests in the real game (autoloads): flows driven by buttons
+tools\ui_test.cmd                     :: UI smoke tests + seeded playthroughs, isolated save
+tools\ui_test.cmd --replay            :: playthroughs only: Nights 1-2 normal HP, Nights 1-8 debug HP
 tools\screenshot.cmd encounter captures\x.png   :: capture a preset (scenes/dev/capture.gd PRESETS)
 tools\balance_sim.cmd --mode=baseline --trials=2000    :: Night 1 Mob with the starting dice: damage, win rate, combo mix
 tools\balance_sim.cmd --mode=runs --trials=1000        :: GAME_SPEC §12 bot: reach / win / deaths by rule

@@ -120,6 +120,13 @@ static func rune(db: ContentDb, id: String) -> Dictionary:
 		"kind_colour": Art.kind_colour("RUNE"), "body": row["effect"], "lore": row.get("lore", "")}
 
 
+static func hunter_title(db: ContentDb, enemy_id: String, enraged: bool) -> String:
+	var name: String = db.enemies[enemy_id]["name"]
+	if enraged:
+		return "%s %s" % [db.boss_rules["ENRAGED"]["name"], name.trim_prefix("The ")]
+	return name
+
+
 static func hunter(db: ContentDb, enemy_id: String) -> Dictionary:
 	var row: Dictionary = db.enemies[enemy_id]
 	var body := ""

@@ -1,9 +1,9 @@
 # Art rework plan — matching the designer's repaints
 
-Status (2026-11-11): batch 0 (tooling) and the **UI kit are done and in `assets/ui`**. The
-pilot review cut the generated units: the designer draws units, legends, the shopkeeper and the
-banner by hand (§7). The logo "Necrodicer" and the rename are done; the VFX proposal was rejected
-and nothing of it was kept (§7.2). Left to do: batches 6b, 7b, 8.
+Status (2026-11-29): the ownership tooling, slab UI kit and Necrodicer logo are in use. The
+five unit concepts from batch 2b are in-game alongside the designer's repaints. Combat uses score
+fire and hunter title colours. Six style exceptions across four designer-owned files are reported
+by the validator (D-A22). Batches 6b, 7b and 8 remain open in the table below.
 Owner of the style: the designer.
 Scope: redo the sprites and UI art the designer has not touched, so they sit with the repainted
 ones. Files the designer edited are never written (§3, §6.1).
@@ -260,6 +260,7 @@ way as §2 and the rules above are corrected before the next batch.
 | 1 | Pilot: 3 units + primary / danger buttons, `panel_card`, `slot` | 12 | Reviewed: **UI accepted, units rejected** |
 | 2–4 | Units, legends, shopkeeper, banner | 24 | **Cut** — the designer draws them by hand |
 | 2b | New concepts for five units chosen by the designer (D-A21): Ectoplasm Blob, Rainbow Hydra, Flytrap, Static Cat, Thunder Beetle | 5 | **Done, in `assets/`** (designer approved; the designer will repaint over them) |
+| 2c | Scarab dorsal view and Static Cat profile (D-A23) | 2 | **Approved and in `assets/`** |
 | 5 | UI kit: all buttons, panels, chip, tooltip, slots, Power / Count boxes, HP frame, two new frames, rings drawn in code, theme | 22 written (2 new) | **Done**, in `assets/ui` |
 | 6a | VFX | 8 | **Cut** — the proposal (a rebuilt aura ring and flame crown, two-tone particles) was rejected as worse than the hand-placed frames; the recipes were restored unchanged (§7.2) |
 | 6b | Dice extras (`die_body_wild`, `die_roll`, select / bound / shackle rings), small glyphs and pips, `grave_bell`, `death_knell` | ~22 | Not started |

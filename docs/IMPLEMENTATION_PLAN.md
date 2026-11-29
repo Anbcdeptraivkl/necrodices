@@ -1,8 +1,8 @@
 # Implementation Plan — Necrodicer (NecroDices)
 
-Status: **2026-10-23 — v2 (gameplay rework) implemented to playable** — see §11. v1 (M0–M7,
-2026-10-20) below is history: its rules were replaced by GAME_SPEC v2.0 after the first designer
-playtest.
+Status **2026-11-29**. The v2 loop is playable from Night Map through Victory/Game Over. See
+[the current checkpoint](#12-november-checkpoint-2026-11-29) for the latest art, presentation and
+test evidence. Sections 1–10 describe the historical v1 plan. Section 11 records the v2 rework.
 Sources: [GAME_SPEC.md](../GAME_SPEC.md) (rules, normative), [ART_SPEC.md](../ART_SPEC.md)
 (look and layout, normative), [DECISIONS.md](../DECISIONS.md) (deviations / resolved ambiguity).
 This plan says **what gets built, in which order, by which class, and how we know it works**.
@@ -374,14 +374,28 @@ Smallest playable test: Night 1-2 with the v2 rules and placeholder-quality new 
 
 | M | Delivered | Evidence | Left |
 | --- | --- | --- | --- |
-| V2-M1 core | faces with points + runes, `Combos.detect` (WILD / TOMB), `Squad`, squad scorer + resolve, battle FSM (ROLL / PICK / DONE, auto-resolve), luck / glass / counters at commit, spoils, market (cards, coffers, open coffer saved), potions / gems, gear, data v2, `tools/check_data.py` v2 | 58 headless cases green (§5.6 worked example 1,441; every trinket isolated; preview = summon over 30 seeds; determinism; save round trip) | — |
+| V2-M1 core | faces with points + runes, `Combos.detect` (WILD / TOMB), `Squad`, squad scorer + resolve, battle FSM (AWAIT_ROLL / PICK / DONE, explicit ATTACK since D-G14), luck / glass / counters at commit, spoils, market (cards, coffers, open coffer saved), potions / gems, gear, data v2, `tools/check_data.py` v2 | 58 headless cases green (§5.6 worked example 1,441; every trinket isolated; preview = summon over 30 seeds; determinism; save round trip) | — |
 | V2-M2 battle screen | pick tray, squads list, ROLL / SUMMON button, REROLL, element pips, banner / slam, number pops | `ui_test win_loop` drives ROLL → pick → SUMMON → spoils through the buttons; captures `cup`, `encounter`, `summoning` | human playtest |
 | V2-M3 market | card kinds, coffers + Coffer overlay, gear card, loadout | `ui_test coffer_take`; captures `shop`, `shop_coffer` | — |
-| V2-M4 art | 13 units (6 legends 32×32), 30 trinkets, 17 potions, 8 gems, 12 coffers, 13 gear, 8 rune bodies + tiles, points badges, flame VFX, how-to pages re-captured | `ART OK (233 files)` | designer repaint |
-| V2-M5 juice | staggered roll landing, per-die / rune / trinket bounce + pops, clone bursts, aura tiers, one charge per squad with HP drain, win / lose banners | captures `summoning`, `charge`, `horde`, `result` | frame-time check in a browser |
+| V2-M4 art | 32 units (6 legends 32×32), 30 trinkets, 17 potions, 8 gems, 12 coffers, 13 gear, 8 rune bodies + tiles, points badges, flame VFX, how-to pages re-captured | `ART OK (233 files)` | designer repaint |
+| V2-M5 juice | staggered roll landing, per-die / rune / trinket bounce + pops, clone bursts, one charge per squad with HP drain, win / lose banners | captures `summoning`, `charge`, `horde`, `result` | frame-time check in a browser |
 | V2-M6 balance | curve + boss multipliers by bot (D-G13) | 1,000 runs: 60.2% Night 4, 3.4% win; Night 1 Mob 97% | human playtest, web export |
 | V2-M7 scoring beat | Latin-square starting dice (D-G15), trinket-major scoring order (D-G16), Balatro-style summon playback: lit / dimmed summoned dice, left→right shakes, trinket turns, chain speed-up 5 % per step, floor 50 % (D-P01) | 62 headless cases (`test_trinket_turns`, Latin square over 4 seeds, `playback` timing); captures `summoning`, `summon_relics`; 1,000 runs after the change: 60.2% Night 4, 3.1% win | human playtest of the feel at ×1 / ×4 |
 
-Next (in order): human playtest of Nights 1–3 with the playtest record (game-design-review);
-decide keep / change / cut on the money lines (+$2 / +$1 idea) and on die finishes / marks;
-web export and browser frame-time check; designer repaint of the new art, then the atlas pack.
+## 12. November checkpoint (2026-11-29)
+
+- **11 Nov.** Necrodicer title and logo, die-body UI kit, designer art ownership lock.
+- **26 Nov (`d2cf1ee`).** Score fire replaces unit auras. Ectoplasm Blob, Rainbow Hydra, Flytrap,
+  Static Cat and Thunder Beetle enter the roster under their existing IDs.
+- **29 Nov.** Hunter title colour now signals rank on Night Map and in Battle. Enraged aura and
+  sprite tint were removed. Enraged titles drop a leading `The` from the base name. Art validation reports six designer style exceptions in 238 files.
+- **Art review.** Thunder Beetle renamed to Scarab. The approved dorsal Scarab and profile
+  Static Cat sprites are in `assets/`.
+- **Automated QA.** Godot 4.6.3 passes 68 core cases and 10 UI cases. `tools\ui_test.cmd --replay`
+  runs two seeded playthroughs through the scene controls: six battles at normal HP (including
+  unskipped playback, market reroll and Continue with an open coffer), and all 24 at 2% debug HP through Victory.
+  The Game Over smoke case also exercises cancelling a premature Attack. The replays log each
+  seed, encounter, damage, HP and summons remaining and use the UI test save directory.
+- **Open.** The designer owns the manual playtest. Web export, itch.io browser QA and frame-time
+  measurements still need evidence from a current build. Track the remaining art batches in
+  [ART_REWORK_PLAN.md](ART_REWORK_PLAN.md#5-batches).
