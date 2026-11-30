@@ -65,10 +65,20 @@ func _build_static() -> void:
 	_stage.top_bar = _top
 	_stage.setup(db, enc.entry, enc.hp)
 	%RuleTitle.text = db.text("role_" + role.to_lower())
+	var rules: Array = NightGen.active_rules(enc.entry)
+	var shorts: PackedStringArray = []
 	var names: PackedStringArray = []
-	for r: String in NightGen.active_rules(enc.entry):
-		names.append(db.boss_rules[r]["short"])
-	%RuleText.text = "\n".join(names) if not names.is_empty() else db.text("rule_none")
+	for r: String in rules:
+		shorts.append(db.boss_rules[r]["short"])
+		names.append(db.boss_rules[r]["name"])
+	# Two or more rules (the final bosses) list their names only, or the left column overflows
+	# past the screen; hover / tap the panel for the full rules (D-P04).
+	if names.size() > 1:
+		%RuleText.text = "\n".join(names)
+		InfoPanel.attach(%RulePanel, func() -> Dictionary:
+			return {"title": db.text("role_" + role.to_lower()), "body": "\n".join(shorts)})
+	else:
+		%RuleText.text = shorts[0] if not shorts.is_empty() else db.text("rule_none")
 	%RuleText.theme_type_variation = &"RuleLabel" if not names.is_empty() else &"MutedLabel"
 	%Bounty.text = db.text("lbl_bounty") % Economy.bounty(db, run, role)
 	var die_scene: PackedScene = load(DIE_SCENE)
