@@ -124,7 +124,35 @@
     "lore": "A siege engine that learned to march and forgot how to stop."
   },
   "PHANTOM_PARADE": {
+    "name": "Rainbow King Dragon",
+    "lore": "Three heads call the thunder. All three insist they saw the lightning first."
+  },
+  "CINDER_MANTICORE": {
+    "name": "Cinder Manticore",
+    "lore": "Its tail sparks when it pretends to be asleep."
+  },
+  "BRIAR_MIMIC": {
+    "name": "Briar Mimic",
+    "lore": "Looks like free loot until it asks for a bite."
+  },
+  "RAINBOW_BONE": {
+    "name": "Rainbow Mammoth",
+    "lore": "Its bare ribs rattle when its tusks plough through a low wall."
+  },
+  "RAINBOW_FIRE": {
     "name": "Rainbow Hydra",
     "lore": "Three heads, five elements, zero agreement."
+  },
+  "RAINBOW_ICE": {
+    "name": "Rainbow Yeti",
+    "lore": "Snow gathers on its knuckles as it lumbers into battle."
+  },
+  "RAINBOW_LEAF": {
+    "name": "Rainbow Druid",
+    "lore": "Grass trails from its mane and springs up in every hoofprint."
+  },
+  "RAINBOW_METAL": {
+    "name": "Rainbow Iron Boar",
+    "lore": "Its iron bristles ring like a shield rack when it charges."
   }
 }

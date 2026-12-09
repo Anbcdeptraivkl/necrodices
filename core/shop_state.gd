@@ -49,10 +49,16 @@ func reroll(db: ContentDb, run: RunState) -> bool:
 	return true
 
 
+static func expanded_stock(db: ContentDb, run: RunState) -> bool:
+	return run.night >= int(db.economy["shop_stock_unlock_night"])
+
+
 func can_buy(db: ContentDb, run: RunState, slot: int) -> bool:
 	if not open_coffer.is_empty() or slot < 0 or slot >= cards.size() or cards[slot]["sold"]:
 		return false
-	return run.money >= int(cards[slot]["price"]) and has_room(db, run, cards[slot]["kind"])
+	var kind: String = cards[slot]["kind"]
+	return (kind != KIND_DIE or expanded_stock(db, run)) \
+		and run.money >= int(cards[slot]["price"]) and has_room(db, run, kind)
 
 
 func buy(db: ContentDb, run: RunState, slot: int) -> bool:
@@ -82,8 +88,8 @@ func buy_use(db: ContentDb, run: RunState, slot: int, targets: Array[Vector2i]) 
 	return ConsumableFx.apply(db, run, cards[slot]["id"], targets)
 
 
-func can_buy_coffer(_db: ContentDb, run: RunState, i: int) -> bool:
-	return open_coffer.is_empty() and i >= 0 and i < coffers.size() and not coffers[i]["sold"] \
+func can_buy_coffer(db: ContentDb, run: RunState, i: int) -> bool:
+	return expanded_stock(db, run) and open_coffer.is_empty() and i >= 0 and i < coffers.size() and not coffers[i]["sold"] \
 		and run.money >= int(coffers[i]["price"])
 
 
@@ -191,7 +197,9 @@ static func _receive(run: RunState, item: Dictionary) -> void:
 
 func _roll_cards(db: ContentDb, run: RunState) -> void:
 	cards.clear()
-	var weights: Dictionary = db.economy["shop_card_weights"]
+	var weights: Dictionary = (db.economy["shop_card_weights"] as Dictionary).duplicate()
+	if not expanded_stock(db, run):
+		weights.erase("DIE")
 	var slots := int(db.economy["shop_card_slots"]) + run.equipment_bonus("shop_card_slots", db)
 	for i in slots:
 		var category: String = run.rng.pick_weighted("SHOP", weights.keys(), weights.values())
@@ -203,10 +211,12 @@ func _roll_cards(db: ContentDb, run: RunState) -> void:
 ## Coffers: kind and size by weight; the first visit of a run guarantees the configured kind.
 func _roll_coffers(db: ContentDb, run: RunState) -> void:
 	coffers.clear()
+	if not expanded_stock(db, run):
+		return
 	var data: Dictionary = db.raw["coffers"]
 	for i in int(db.economy["shop_coffer_slots"]):
 		var kind: String = run.rng.pick_weighted("SHOP", data["kind_weights"].keys(), data["kind_weights"].values())
-		if i == 0 and run.shop_visits == 0:
+		if i == 0 and run.night == int(db.economy["shop_stock_unlock_night"]) and run.encounter_index == 0:
 			kind = data["first_visit_kind"]
 		var size: String = run.rng.pick_weighted("SHOP", data["size_weights"].keys(), data["size_weights"].values())
 		for id: String in db.coffers:

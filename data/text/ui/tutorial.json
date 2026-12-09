@@ -1,9 +1,14 @@
 {
-  "howto_1": "ROLL your dices and pick minimum 3 of them: matching elements form a combo (Trio, Duo Pact, Full Moon, Quartet) will summon units. You can cherry pick dices to REROLL.",
-  "howto_2": "SUMMON your units based on combos and elements. The score on each dice nets you points, from left to right. Then trinkets will be applied. 3 summons per battle.",
-  "howto_3": "The army attacks the hunter. Beat its number of HP and the battle ends at once; unused summons pay $1 each.",
-  "howto_4": "In the Crypt Market buy trinkets, potions (rewrite faces, add runes), gems (level combos), new dice and gear. Survive 8 nights.",
-  "tut_first_roll": "ROLL your dice, pick dices and form a combo if possible (3 of an element, 2+2, a ritual...), then SUMMON.",
-  "tut_first_shop": "Trinkets trigger left to right. Drag to reorder.",
-  "tut_first_summon": "Army strength = Power × Count. When the army beats the hunter (or not) the battle ends (or you lose)."
+  "howto_step": "%d. %s",
+  "howto_heading_1": "ROLL AND PICK",
+  "howto_heading_2": "SUMMON YOUR GROUP",
+  "howto_heading_3": "ATTACK THE HUNTER",
+  "howto_heading_4": "VISIT THE MARKET",
+  "howto_1": "ROLL all dice. Pick 3 to 5. Look for a combo, or select dice to REROLL and try for a better one.",
+  "howto_2": "SUMMON adds a group. Dice and trinkets build its Power and Bulk. Multiply them to get the group's strength.",
+  "howto_3": "When your Army reaches the hunter's HP, choose ATTACK. Each unused Summon pays $1 on a win. Unused Rerolls pay nothing.",
+  "howto_4": "Buy upgrades between battles. Potions change dice faces and gems level combos. Dice and coffers unlock after Night 2.",
+  "tut_first_roll": "ROLL, then pick 3 to 5 dice. Select dice to REROLL if you want a better combo. Choose SUMMON when ready.",
+  "tut_first_shop": "Trinkets trigger left to right. Drag them to change their order.",
+  "tut_first_summon": "Power × Bulk gives each group's strength. ROLL for another group or ATTACK. Win early to earn $1 per unused Summon. Unused Rerolls pay nothing."
 }

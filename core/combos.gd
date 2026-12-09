@@ -18,6 +18,8 @@ static func detect(db: ContentDb, faces: Array[Face]) -> Dictionary:
 		if faces[i].is_wild() and not faces[i].is_tomb():
 			wild_slots.append(i)
 	var n_el := RulesRegistry.ELEMENTS.size()
+	# Assignments are already in tie-break order. A Quintet scores every face, so
+	# once found no later assignment can improve either part of its score key.
 	var best := {}
 	var best_key := Vector2i(-1, -1)
 	for assignment in int(pow(n_el, wild_slots.size())):
@@ -31,6 +33,8 @@ static func detect(db: ContentDb, faces: Array[Face]) -> Dictionary:
 		if key > best_key:
 			best_key = key
 			best = m
+			if m["combo"] == "QUINTET":
+				break
 	return best
 
 
@@ -83,7 +87,7 @@ static func _match(db: ContentDb, elements: PackedStringArray, faces: Array[Face
 		var scored := PackedInt32Array()
 		for e: String in pos:
 			scored.append(pos[e][0])
-		out = _result(db, "RAINBOW", scored, db.parade_unit, [])
+		out = _result(db, "RAINBOW", scored, ContentDb.PARADE_UNIT, [])
 	if out.is_empty() and n_top >= 3:
 		out = _result(db, "TRIO", pos[top].slice(0, 3), db.unit_for("T1", top), [top])
 	if out.is_empty() and n_top >= 2 and n_second >= 2:

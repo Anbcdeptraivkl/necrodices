@@ -1,7 +1,7 @@
 {
  "generated_by": "tools/build_manifest.py",
  "spec": "ART_SPEC \u00a711",
- "count": 238,
+ "count": 247,
  "files": [
   {
    "id": "skeleton_warrior",
@@ -426,8 +426,99 @@
    "category": "unit",
    "flags": [],
    "tag": "PP",
-   "ramp": "N6",
-   "accent": "G1"
+   "ramp": "VOLT",
+   "accent": "I1"
+  },
+  {
+   "id": "rainbow_bone",
+   "path": "assets/sprites/units/rainbow_bone.png",
+   "w": 32,
+   "h": 16,
+   "frame_w": 16,
+   "frames": 2,
+   "category": "unit",
+   "flags": [],
+   "tag": "RB",
+   "ramp": "BONE",
+   "accent": "VOLT"
+  },
+  {
+   "id": "rainbow_fire",
+   "path": "assets/sprites/units/rainbow_fire.png",
+   "w": 32,
+   "h": 16,
+   "frame_w": 16,
+   "frames": 2,
+   "category": "unit",
+   "flags": [],
+   "tag": "RF",
+   "ramp": "FIRE",
+   "accent": "VOLT"
+  },
+  {
+   "id": "rainbow_ice",
+   "path": "assets/sprites/units/rainbow_ice.png",
+   "w": 32,
+   "h": 16,
+   "frame_w": 16,
+   "frames": 2,
+   "category": "unit",
+   "flags": [],
+   "tag": "RI",
+   "ramp": "ICE",
+   "accent": "VOLT"
+  },
+  {
+   "id": "rainbow_leaf",
+   "path": "assets/sprites/units/rainbow_leaf.png",
+   "w": 32,
+   "h": 16,
+   "frame_w": 16,
+   "frames": 2,
+   "category": "unit",
+   "flags": [],
+   "tag": "RL",
+   "ramp": "LEAF",
+   "accent": "FIRE"
+  },
+  {
+   "id": "rainbow_metal",
+   "path": "assets/sprites/units/rainbow_metal.png",
+   "w": 32,
+   "h": 16,
+   "frame_w": 16,
+   "frames": 2,
+   "category": "unit",
+   "flags": [],
+   "tag": "RM",
+   "ramp": "METAL",
+   "accent": "B2"
+  },
+  {
+   "id": "cinder_manticore",
+   "path": "assets/sprites/units/cinder_manticore.png",
+   "w": 32,
+   "h": 16,
+   "frame_w": 16,
+   "frames": 2,
+   "category": "unit",
+   "flags": [],
+   "tag": "CM",
+   "ramp": "FIRE",
+   "accent": "B2"
+  },
+  {
+   "id": "briar_mimic",
+   "path": "assets/sprites/units/briar_mimic.png",
+   "w": 32,
+   "h": 16,
+   "frame_w": 16,
+   "frames": 2,
+   "category": "unit",
+   "flags": [],
+   "tag": "BM",
+   "ramp": "LEAF",
+   "accent": "ICE"
   },
   {
    "id": "legion_banner",
@@ -3119,6 +3210,32 @@
    "category": "vfx",
    "flags": [],
    "tag": "FLA",
+   "ramp": null,
+   "accent": null
+  },
+  {
+   "id": "vfx_score_power",
+   "path": "assets/vfx/score_power.png",
+   "w": 1152,
+   "h": 11,
+   "frame_w": 48,
+   "frames": 24,
+   "category": "vfx",
+   "flags": [],
+   "tag": "SP",
+   "ramp": null,
+   "accent": null
+  },
+  {
+   "id": "vfx_score_bulk",
+   "path": "assets/vfx/score_bulk.png",
+   "w": 1152,
+   "h": 11,
+   "frame_w": 48,
+   "frames": 24,
+   "category": "vfx",
+   "flags": [],
+   "tag": "SB",
    "ramp": null,
    "accent": null
   },

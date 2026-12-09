@@ -110,8 +110,7 @@ func test_market_stock() -> void:
 		run.relics.append(RelicInstance.new("RATTLE_DRUM"))
 		var shop := ShopState.open(db, run)
 		_eq(shop.cards.size(), 2, "two cards")
-		_eq(shop.coffers.size(), 2, "two coffers")
-		_eq(db.coffers[shop.coffers[0]["id"]]["kind"], "TRINKET", "first visit: a trinket coffer")
+		_eq(shop.coffers.size(), 0, "no coffers in Night 1")
 		var ids := {}
 		for item in shop.cards:
 			if item["kind"] == ShopState.KIND_RELIC:
@@ -139,6 +138,7 @@ func test_buy_sell_and_room() -> void:
 	var db := Fixtures.db()
 	var run := Fixtures.run()
 	run.money = 100
+	run.night = 3
 	var shop := ShopState.new()
 	shop.cards = [{"kind": "RELIC", "id": "BONE_PILE", "price": 6, "sold": false},
 		{"kind": "GEM", "id": "AMBER", "price": 3, "sold": false},
@@ -159,10 +159,30 @@ func test_buy_sell_and_room() -> void:
 	_check(not ShopState.has_room(db, run, ShopState.KIND_DIE), "max 8 dice")
 
 
+func test_expanded_stock_unlocks_after_night_two() -> void:
+	var db := Fixtures.db()
+	var run := Fixtures.run("UNLOCK")
+	run.night = 2
+	run.money = 99
+	var shop := ShopState.open(db, run)
+	for t in 12:
+		_check(shop.coffers.is_empty(), "Night 2 has no coffers")
+		_check(shop.cards.all(func(c: Dictionary) -> bool: return c["kind"] != ShopState.KIND_DIE),
+			"Night 2 rerolls don't offer dice")
+		shop.reroll(db, run)
+	shop.cards[0] = {"kind": ShopState.KIND_DIE, "price": 1, "sold": false}
+	_check(not shop.can_buy(db, run, 0), "legacy early dice offer is locked")
+	run.night = 3
+	shop = ShopState.open(db, run)
+	_eq(shop.coffers.size(), 2, "Night 3 adds coffers")
+	_eq(db.coffers[shop.coffers[0]["id"]]["kind"], "TRINKET", "opening stock guarantees a trinket coffer")
+
+
 func test_coffer_open_take_skip() -> void:
 	var db := Fixtures.db()
 	var run := Fixtures.run("COFFER01")
 	run.money = 100
+	run.night = 3
 	var shop := ShopState.open(db, run)
 	shop.coffers[0] = {"id": "COFFER_POTION_MEGA", "price": 8, "sold": false}
 	_check(shop.buy_coffer(db, run, 0), "open a mega potion coffer")
@@ -212,6 +232,7 @@ func test_save_round_trip() -> void:
 	run.dice[0].faces[2].rune = "GLASS"
 	run.levels["TRIO"] = 3
 	run.money = 50
+	run.night = 3
 	run.shop = ShopState.open(db, run)
 	run.shop.buy_coffer(db, run, 0)
 	run.phase = RunState.Phase.SHOP

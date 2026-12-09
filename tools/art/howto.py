@@ -2,12 +2,12 @@
 
     tools\\screenshot.cmd encounter captures/s_encounter.png
     tools\\screenshot.cmd summoning captures/s_summoning.png
-    tools\\screenshot.cmd horde captures/s_horde.png
+    tools\\screenshot.cmd attack_ready captures/s_attack.png
     tools\\screenshot.cmd shop captures/s_shop.png
     python tools/art/howto.py            # crops, snaps every pixel to Hallow32, writes howto_*.png
 
-The captures are 480×270 viewport images; each page crops one region and maps colours to the
-nearest Hallow32 entry (the dim layer and faded pips are the only off-palette pixels).
+The captures are 480×270 viewport images. Each page places whole UI clusters at native pixels
+and maps colours to the nearest Hallow32 entry.
 """
 
 from __future__ import annotations
@@ -24,12 +24,26 @@ from palette import HALLOW32, hex_to_rgb  # noqa: E402
 
 CAPTURES = ROOT / "captures"
 PALETTE = [hex_to_rgb(v) for v in HALLOW32.values()]
-# page -> (capture file, crop box x, y in the 480×270 capture)
+# page -> (capture, ((source box, destination), ...)). Keep the UI at native pixels.
 PAGES = {
-    "howto_1": ("s_encounter.png", (276, 46)),    # pick tray, squads, dice: roll, pick, reroll
-    "howto_2": ("s_summoning.png", (140, 56)),    # a summon playing: combo banner, P × C
-    "howto_3": ("s_horde.png", (140, 112)),        # the army against the hunter's HP
-    "howto_4": ("s_shop.png", (128, 26)),         # Crypt Market cards and coffers
+    "howto_1": ("s_encounter.png", (
+        ((169, 239, 310, 267), (29, 8)),
+        ((354, 197, 477, 266), (38, 44)),
+    )),
+    "howto_2": ("s_summoning.png", (
+        ((3, 76, 125, 140), (39, 3)),
+        ((211, 196, 266, 238), (73, 74)),
+    )),
+    "howto_3": ("s_attack.png", (
+        ((158, 28, 322, 56), (18, 2)),
+        ((29, 124, 107, 138), (61, 32)),
+        ((140, 116, 340, 182), (0, 51)),
+    )),
+    "howto_4": ("s_shop.png", (
+        ((161, 39, 220, 142), (10, 7)),
+        ((224, 39, 283, 142), (71, 7)),
+        ((161, 158, 220, 260), (132, 7)),
+    )),
 }
 
 
@@ -39,8 +53,22 @@ def _nearest(c: tuple[int, int, int]) -> tuple[int, int, int]:
 
 def page(name: str):
     def draw() -> Image.Image:
-        file, (x, y) = PAGES[name]
-        src = Image.open(CAPTURES / file).convert("RGB").crop((x, y, x + 200, y + 120))
+        file, crops = PAGES[name]
+        src = Image.new("RGB", (200, 120), hex_to_rgb(HALLOW32["N1"]))
+        with Image.open(CAPTURES / file) as image:
+            used = []
+            for box, at in crops:
+                x, y = at
+                left, top, right, bottom = box
+                dest = (x, y, x + right - left, y + bottom - top)
+                if not (0 <= left < right <= image.width and 0 <= top < bottom <= image.height
+                        and 0 <= dest[0] < dest[2] <= src.width and 0 <= dest[1] < dest[3] <= src.height):
+                    raise ValueError(f"{name}: crop {box} clipped at {dest}")
+                for other in used:
+                    if dest[0] < other[2] and dest[2] > other[0] and dest[1] < other[3] and dest[3] > other[1]:
+                        raise ValueError(f"{name}: overlapping panels {dest} and {other}")
+                used.append(dest)
+                src.paste(image.convert("RGB").crop(box), at)
         cache: dict = {}
         out = Image.new("RGBA", src.size)
         px = out.load()

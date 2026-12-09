@@ -65,6 +65,16 @@ static func standard() -> Die:
 	return die
 
 
+## Display order only. The model keeps its original face indices for targeting and RNG.
+func faces_by_points() -> Array[int]:
+	var order: Array[int] = []
+	for i in faces.size():
+		order.append(i)
+	order.sort_custom(func(a: int, b: int) -> bool:
+		return a < b if faces[a].points == faces[b].points else faces[a].points < faces[b].points)
+	return order
+
+
 func face_of(element: String) -> int:
 	for k in faces.size():
 		if faces[k].element == element:

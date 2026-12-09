@@ -8,6 +8,33 @@ extends RefCounted
 ## All wording comes from data/text (UI strings and content rows).
 
 
+# Colour score terms at presentation time. The source strings stay plain text.
+static var _stat_terms := RegEx.create_from_string(
+	r"(?i)([+×=x]?[0-9][0-9.,KMB]* +(?:Power|Bulk)|(?:Power|Bulk)(?: +[+×=x]?[0-9][0-9.,KMB]*)?)")
+
+
+static func stat_markup(text: String) -> String:
+	var result := ""
+	var previous := 0
+	for term in _stat_terms.search_all(text):
+		result += text.substr(previous, term.get_start() - previous)
+		var token := term.get_string()
+		result += _paint_stat(token, token.containsn("power"))
+		previous = term.get_end()
+	return result + text.substr(previous)
+
+
+static func formula(power: float, bulk: float, total: float = -1.0) -> String:
+	var parts := [_paint_stat(Settings.fmt(power), true), _paint_stat("× " + Settings.fmt(bulk), false)]
+	if total >= 0.0:
+		parts.append("= " + Settings.fmt(total))
+	return " ".join(parts)
+
+
+static func _paint_stat(text: String, power: bool) -> String:
+	return "[color=#%s]%s[/color]" % ["4fb6ea" if power else "ff8290", text]
+
+
 static func relic(db: ContentDb, r: RelicInstance, bosses_defeated: int = 0) -> Dictionary:
 	var row: Dictionary = db.relics[r.id]
 	var body: String = row["text"]
@@ -15,8 +42,8 @@ static func relic(db: ContentDb, r: RelicInstance, bosses_defeated: int = 0) -> 
 	body = body.replace("{value}", RelicEval.fmt(1.0 + 0.25 * bosses_defeated))
 	if r.disabled:
 		body += "\n" + db.text("info_relic_disabled")
-	return {"icon": Art.relic(r.id), "title": row["name"], "kind_colour": Art.kind_colour("RELIC"),
-		"kind": db.text("info_kind_relic") % db.text("rarity_" + row["rarity"].to_lower()),
+	return {"icon": Art.relic(r.id), "title": row["name"], "kind_colour": Art.rarity_colour(row["rarity"]),
+		"kind": db.text("rarity_" + row["rarity"].to_lower()),
 		"price": _price(db, int(row["price"])), "body": body, "lore": row.get("lore", "")}
 
 
@@ -53,8 +80,8 @@ static func equipment(db: ContentDb, id: String) -> Dictionary:
 ## A market / coffer die: its six faces, one per line.
 static func die(db: ContentDb, d: Die, price: int = -1) -> Dictionary:
 	var parts: PackedStringArray = []
-	for f in d.faces:
-		parts.append(face_short(db, f))
+	for i in d.faces_by_points():
+		parts.append(face_short(db, d.faces[i]))
 	return {"icon": Art.die_body(d.faces[0]), "title": db.text("item_die"), "kind_colour": Art.kind_colour("DIE"),
 		"kind": db.text("info_kind_die"), "price": _price(db, price), "body": "\n".join(parts)}
 
@@ -102,7 +129,7 @@ static func unit_recipe(db: ContentDb, unit_id: String) -> String:
 static func squad(db: ContentDb, s: Squad) -> Dictionary:
 	var combo: Dictionary = db.combos[s.combo]
 	var r := s.result
-	return {"icon": Art.unit(s.unit_id, 0, s.unit_elements), "title": db.units[s.unit_id]["name"],
+	return {"icon": Art.unit(s.appearance(), 0, s.unit_elements), "title": db.units[s.appearance()]["name"],
 		"kind": combo["name"], "body": db.text("info_squad_body") % [RelicEval.fmt(r.power), RelicEval.fmt(r.count),
 			NumberFormat.format(r.strength)]}
 
@@ -132,12 +159,28 @@ static func hunter(db: ContentDb, enemy_id: String) -> Dictionary:
 	var body := ""
 	if row["rule"] != null:
 		var rule: Dictionary = db.boss_rules[row["rule"]]
-		body = "%s: %s" % [rule["name"], rule["text"]]
+		body = rule["text"]
 	return {"icon": Art.enemy(enemy_id), "title": row["name"], "lore": row.get("lore", ""),
 		"kind": db.text("info_kind_hunter") % db.text("role_" + (row["role"] as String).to_lower()), "body": body}
 
 
+static func target_hint(db: ContentDb, consumable: String) -> String:
+	if consumable == "":
+		return ""
+	var row: Dictionary = db.consumables[consumable]
+	if row["action"] != "rune":
+		return row["text"]
+	var targets := int(row["max_targets"])
+	var rune_name: String = db.runes[row["rune"]]["name"]
+	if targets == 1:
+		return db.text("hint_rune_one") % rune_name
+	return db.text("hint_rune_many") % [targets, rune_name]
+
+
 static func face(db: ContentDb, f: Face) -> Dictionary:
+	if f.rune.is_empty():
+		return {"title": face_short(db, f)}
+
 	var body: String
 	if f.is_tomb():
 		body = db.runes["TOMB"]["effect"]

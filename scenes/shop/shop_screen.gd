@@ -54,6 +54,9 @@ func _ready() -> void:
 			Audio.play("sell")
 			_changed())
 	_build_cards()
+	%Coffers.visible = ShopState.expanded_stock(db, run)
+	%CoffersLocked.visible = not %Coffers.visible
+	%CoffersLocked.text = db.text("msg_stock_unlock") % int(db.economy["shop_stock_unlock_night"])
 	_top.dice_pressed.connect(func() -> void: _open(INSPECTOR_SCENE).call(&"setup", db, run, ""))
 	Audio.music("shop")
 	_refresh()
@@ -119,8 +122,10 @@ func _refresh_gear() -> void:
 func _use_held(i: int) -> void:
 	if i >= run.consumables.size():
 		return
-	_with_targets(run.consumables[i], func(targets: Array[Vector2i]) -> void:
+	var id := run.consumables[i]
+	_with_targets(id, func(targets: Array[Vector2i]) -> void:
 		if ConsumableFx.use_held(db, run, i, targets):
+			UpgradeFx.present(self, db, run, id, targets.size())
 			Audio.play("buy")
 			_changed()
 		else:
@@ -136,8 +141,10 @@ func _on_buy(slot: int) -> void:
 
 
 func _on_buy_use(slot: int) -> void:
-	_with_targets(shop.cards[slot]["id"], func(targets: Array[Vector2i]) -> void:
+	var id: String = shop.cards[slot]["id"]
+	_with_targets(id, func(targets: Array[Vector2i]) -> void:
 		if shop.buy_use(db, run, slot, targets):
+			UpgradeFx.present(self, db, run, id, targets.size())
 			Audio.play("buy")
 			_changed()
 		else:
@@ -168,6 +175,8 @@ func _on_take(choice: int) -> void:
 	var item: Dictionary = shop.open_coffer["choices"][choice]
 	var take := func(targets: Array[Vector2i]) -> void:
 		if shop.take(db, run, choice, targets):
+			if item["kind"] in [ShopState.KIND_POTION, ShopState.KIND_GEM]:
+				UpgradeFx.present(self, db, run, item["id"], targets.size())
 			Audio.play("buy")
 			_changed()
 		else:

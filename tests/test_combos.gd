@@ -34,6 +34,20 @@ func test_ritual_needs_the_core_twice() -> void:
 	_case(["METAL1", "FIRE2", "ICE3", "METAL4", "LEAF5"], "RITUAL", [0, 1, 2, 3], "CLOCKWORK_KRAKEN")
 
 
+func test_new_rituals_and_precedence() -> void:
+	_case(["BONE", "FIRE2", "FIRE5", "METAL1"], "RITUAL", [0, 1, 2, 3], "CINDER_MANTICORE")
+	_case(["ICE1", "LEAF2", "LEAF4", "METAL5", "FIRE3"], "RITUAL", [0, 1, 2, 3], "BRIAR_MIMIC")
+	_case(["ICE1", "LEAF2", "METAL5", "FIRE3+WILD"], "RITUAL", [0, 1, 2, 3], "BRIAR_MIMIC")
+	_case(["LEAF1", "LEAF2", "LEAF3", "LEAF4", "METAL5"], "QUARTET", [0, 1, 2, 3], "MANDRAKE_BRUTE")
+
+
+func test_wild_quintet_keeps_canonical_tie_break() -> void:
+	var m := _detect(["ICE1+WILD", "ICE2+WILD", "ICE3+WILD", "ICE4+WILD", "ICE5+WILD"])
+	_eq(m["combo"], "QUINTET", "all wilds still form a quintet")
+	_eq(m["unit"], "BONE_DRAGON", "canonical first assignment wins ties")
+	_eq(Array(m["scored"]), [0, 1, 2, 3, 4], "quintet always scores all five faces")
+
+
 func test_tomb_always_scores_and_has_no_element() -> void:
 	_case(["FIRE1", "FIRE2", "FIRE3", "TOMB"], "TRIO", [0, 1, 2, 3], "FIRE_IMP")
 	var m := _detect(["TOMB", "TOMB", "ICE2"])

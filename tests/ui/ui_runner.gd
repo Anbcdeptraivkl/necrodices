@@ -46,6 +46,8 @@ func _run() -> void:
 		await _case("overlays_open", _overlays)
 		await _case("coffer_take", _coffer)
 		await _case("tooltip_no_flicker", _tooltip_states)
+		await _case("playtest_feedback_ui", _feedback_ui)
+		await _case("lethal_duo_and_ritual_pick", _lethal_combo_picks)
 	var replays := preload("res://tests/ui/run_replays.gd").new(get_tree(), _check)
 	await _case("replay_early_nights", replays.early_nights)
 	await _case("replay_through_victory", replays.through_victory)
@@ -123,6 +125,35 @@ func _roll_and_pick(screen: Node, n: int) -> void:
 			(dice[i] as DieView).pressed.emit(i)
 			picked += 1
 	await _frames(2)
+
+
+func _lethal_combo_picks() -> void:
+	await _new_run("UIPICK03", 0.001)
+	(_scene().get_node("%Fight") as Button).pressed.emit()
+	await _frames()
+	var screen := _scene()
+	await _roll_and_pick(screen, 0)
+	var enc: EncounterState = _game.encounter
+	var tray: Node = screen.get_node("%Tray")
+	var fire: TextureRect = screen.get_node("%PowerFire")
+	var queue: PresentationQueue = screen.get_node("%Queue")
+	for fixture: Dictionary in [
+		{"faces": ["FIRE4", "FIRE5", "LEAF4", "LEAF5", "ICE3"], "combo": "DUO_PACT"},
+		{"faces": ["BONE", "BONE", "FIRE4", "LEAF4", "ICE3"], "combo": "RITUAL"},
+	]:
+		Fixtures.set_tray(enc, fixture["faces"])
+		screen.call("_refresh")
+		for i in 4:
+			(tray.get_child(i) as DieView).pressed.emit(i)
+			await _frames(2)
+			if i == 2:
+				_check(fire.visible and fire.texture is AtlasTexture and not queue.is_busy(),
+					"third pick shows baked lethal fire without starting playback")
+		_check(enc.preview().combo == fixture["combo"], "%s preview after the fourth pick" % fixture["combo"])
+		(tray.get_child(3) as DieView).pressed.emit(3)
+		(tray.get_child(2) as DieView).pressed.emit(2)
+		await _frames(2)
+		_check(not fire.visible, "removing the third pick hides the lethal indicator")
 
 
 func _win_loop() -> void:
@@ -229,6 +260,7 @@ func _loss() -> void:
 func _coffer() -> void:
 	await _new_run("UICOFF01", 1.0)
 	var run: RunState = _game.run
+	run.night = 3
 	run.shop = ShopState.open(_game.db, run)
 	run.shop.coffers[0] = {"id": "COFFER_BONE", "price": 4, "sold": false}
 	run.phase = RunState.Phase.SHOP
@@ -283,6 +315,52 @@ func _overlays() -> void:
 		_check(_game.run.consumables.is_empty(), "potion used up")
 	_game.goto("title")
 	await _frames()
+
+
+func _feedback_ui() -> void:
+	await _new_run("UIFX1209", 1.0)
+	_game.start_encounter()
+	await _frames()
+	var screen := _scene()
+	var run: RunState = _game.run
+	var host: OverlayHost = screen.get_node("%Overlays")
+	(screen.get_node("%TopBar").get_node("%Codex") as Button).pressed.emit()
+	await _frames()
+	var codex := _find(host, "RunInfo")
+	_check(codex != null, "Codex opens")
+	if codex == null:
+		return
+	var rituals := codex.get_node("%Rituals")
+	_check(rituals.get_child_count() == 7, "six special recipes plus the hint")
+	for i in _game.db.rituals.size():
+		var recipe: Dictionary = _game.db.rituals[i]
+		var recipe_row := rituals.get_child(i + 1)
+		var core_glyph := Art.glyph(recipe["core"], true)
+		_check(recipe_row.get_child(1).texture == core_glyph and recipe_row.get_child(2).texture == core_glyph,
+			"the two core faces lead each Ritual row")
+	codex.call(&"show_page", "units")
+	_check(not codex.get_node("%DetailKind").visible and not codex.get_node("%DetailBody").visible,
+		"Monsters keeps names and lore without redundant description fields")
+	host.close_all()
+	await _frames()
+	_check(InfoText.hunter(_game.db, "BOSS_EXORCIST")["body"].count("Holy Water") == 1,
+		"boss effect name appears once")
+	run.consumables.append("SWARM_BREW")
+	(screen.get_node("%TopBar") as TopBar).use_requested.emit(0)
+	await _frames()
+	var inspector := _find(host, "DiceInspector")
+	_check(inspector != null, "Rune inspector opens")
+	if inspector == null:
+		return
+	_check(inspector.get_node("%Hint").text.contains("up to 2 faces"), "wording matches rune target limit")
+	var row: Node = inspector.get_node("%Rows").get_child(0)
+	var tile: FaceTile = row.get_child(1)
+	var face_index := tile.face_index
+	_check(run.dice[0].faces[face_index].points == 1, "faces are sorted by points")
+	tile.pressed.emit(0, face_index)
+	(inspector.get_node("%Confirm") as Button).pressed.emit()
+	await _frames()
+	_check(run.dice[0].faces[face_index].rune == "SWARM", "sorted tiles still target the original face")
 
 
 func _find(host: Node, name: String) -> Node:

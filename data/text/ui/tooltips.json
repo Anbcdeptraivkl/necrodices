@@ -1,6 +1,8 @@
 {
   "info_coffer_body": "Choose %d of %d %s.",
-  "info_combo_stats": "Base: %s Power × %s Count",
+  "hint_rune_one": "Pick 1 face to imbue it with the %s Rune.",
+  "hint_rune_many": "Pick up to %d faces to imbue them with the %s Rune.",
+  "info_combo_stats": "Base: %s Power × %s Bulk",
   "info_empty": "",
   "info_face_body": "%s face worth %d points.",
   "info_kind_coffer": "Coffer",
@@ -16,15 +18,15 @@
   "info_price": "$%d",
   "info_relic_disabled": "Confiscated this fight.",
   "info_requires": "Requires: %s",
-  "info_squad_body": "Power %s × Count %s = %s",
-  "info_unit_body_horde": "Count is the number of soldiers on the field.",
-  "info_unit_body_legend": "A legend: one huge body, its Count on the badge.",
-  "info_unit_body_single": "One great body, its Count on the badge.",
+  "info_squad_body": "Power %s × Bulk %s = %s",
+  "info_unit_body_horde": "Bulk is the number of soldiers on the field.",
+  "info_unit_body_legend": "A legend: one huge body, its Bulk on the badge.",
+  "info_unit_body_single": "One great body, its Bulk on the badge.",
   "unit_kind_elite": "Elite (Quartet)",
   "unit_kind_hybrid": "Hybrid (Duo Pact / Full Moon)",
   "unit_kind_legend": "Legend (Quintet)",
   "unit_kind_parade": "Rainbow",
   "unit_kind_ritual": "Ritual",
   "unit_kind_t1": "Trio",
-  "unit_kind_wisp": "Rabble"
+  "unit_kind_wisp": "Fumble"
 }

@@ -6,7 +6,7 @@
   },
   "SWARM": {
     "name": "Swarm",
-    "effect": "+4 Count when scored.",
+    "effect": "+4 Bulk when scored.",
     "lore": "Moss spores are spreading on it."
   },
   "WILD": {
@@ -16,12 +16,12 @@
   },
   "GLASS": {
     "name": "Glass",
-    "effect": "×2 Count when scored; 1 in 4 chance each scoring it shatters.",
+    "effect": "×2 Bulk when scored; 1 in 4 chance each scoring it shatters.",
     "lore": "A psychic crystal: huge power but fragile."
   },
   "IRON": {
     "name": "Iron",
-    "effect": "×1.5 Count while held (not picked) when a group scores.",
+    "effect": "×1.5 Bulk while held (not picked) when a group scores.",
     "lore": "A steel face that helps with self defense"
   },
   "TOMB": {
@@ -36,7 +36,7 @@
   },
   "LUCKY": {
     "name": "Lucky",
-    "effect": "1 in 5 +10 Count; 1 in 15 +$20.",
+    "effect": "1 in 5 +10 Bulk; 1 in 15 +$20.",
     "lore": "Clover means lucky!"
   }
 }

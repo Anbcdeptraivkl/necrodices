@@ -1,7 +1,7 @@
 {
   "RATTLE_DRUM": {
     "name": "Rattle Drum",
-    "effect": "On Summon: +3 Count per scoring BONE dice.",
+    "effect": "On Summon: +3 Bulk per scoring BONE dice.",
     "lore": "A drum made of skins and femurs. But ain't that just normal for drums?"
   },
   "EMBER_JAR": {
@@ -16,12 +16,12 @@
   },
   "MOSS_CHARM": {
     "name": "Moss Charm",
-    "effect": "On Summon: +2 Count per scoring LEAF dice.",
+    "effect": "On Summon: +2 Bulk per scoring LEAF dice.",
     "lore": "Grows a little greener every time you take a look."
   },
   "LIGHTNING_ROD": {
     "name": "Lightning Rod",
-    "effect": "On Summon: +10 Power and +1 Count per scoring VOLT dice.",
+    "effect": "On Summon: +10 Power and +1 Bulk per scoring VOLT dice.",
     "lore": "Attracts storms."
   },
   "IRON_NAIL": {
@@ -31,17 +31,17 @@
   },
   "GRAVEDIGGER_LAMP": {
     "name": "Digger Lamp",
-    "effect": "On Summon: +4 Count.",
+    "effect": "On Summon: +4 Bulk.",
     "lore": "Lights the way for those who dig their own graves."
   },
   "TRIO_TOTEM": {
     "name": "Three-faced Totem",
-    "effect": "On Summon of a Trio: +8 Count.",
+    "effect": "On Summon of a Trio: +8 Bulk.",
     "lore": "Three faces, one opinion - more sacrifices!"
   },
   "MOON_CHARM": {
     "name": "Moon Charm",
-    "effect": "On Summon of a Full Moon: +10 Count.",
+    "effect": "On Summon of a Full Moon: +10 Bulk.",
     "lore": "Glows softly when the moon is full."
   },
   "BONE_SAW": {
@@ -51,7 +51,7 @@
   },
   "WISP_JAR": {
     "name": "Wisp Jar",
-    "effect": "On Summon of a Rabble: x3 Count.",
+    "effect": "On Summon of a Fumble: x3 Bulk.",
     "lore": "A jar of leftover souls. They are fine with the die-ing condition."
   },
   "GRAVE_ROBBER": {
@@ -61,7 +61,7 @@
   },
   "DEEP_FREEZE": {
     "name": "Deep Freezer",
-    "effect": "On Summon, with 3 or more ICE dices scoring: x1.5 Count.",
+    "effect": "On Summon, with 3 or more ICE dices scoring: x1.5 Bulk.",
     "lore": "A skull frozen in an ice cube. Chilling thoughts."
   },
   "LOADED_BONE": {
@@ -71,27 +71,27 @@
   },
   "THRIFTY_GHOST": {
     "name": "Thrifty Ghost",
-    "effect": "On Summon: +3 Count for each Reroll you still have.",
+    "effect": "On Summon: +3 Bulk for each Reroll you still have.",
     "lore": "Saved every coin. Has nothing to spend it on now."
   },
   "HYBRID_VIGOR": {
     "name": "Hybrid Vigor",
-    "effect": "On Summon of a Duo or Full Moon: +6 Count.",
+    "effect": "On Summon of a Duo or Full Moon: +6 Bulk.",
     "lore": "A LOTS of potions in one bottle. Shake well before drinking."
   },
   "COPYCAT_COFFIN": {
     "name": "Copycat Coffin",
-    "effect": "On Summon of a monster type already in your army: +8 Count.",
+    "effect": "On Summon of a monster type already in your army: +8 Bulk.",
     "lore": "Two identical coffins. Don't know what inside, but there are probably 2 of them."
   },
   "OVERGROWTH": {
     "name": "Overgrowth",
-    "effect": "On Summon: +1 Count for every LEAF group you ever summoned (now +{counter}).",
+    "effect": "On Summon: +1 Bulk for every LEAF group you ever summoned (now +{counter}).",
     "lore": "A vine that remembers every leaf it has ever met."
   },
   "SPIRIT_BOARD": {
     "name": "Spirit Board",
-    "effect": "On Summon of a Rainbow: x2 Count.",
+    "effect": "On Summon of a Rainbow: x2 Bulk.",
     "lore": "It wants to say something but the letters are too faded to be readable."
   },
   "PIGGY_COFFIN": {
@@ -106,7 +106,7 @@
   },
   "BONE_PILE": {
     "name": "Bone Hairpin",
-    "effect": "On Summon: +2 Count for each unplayed dice with BONE face.",
+    "effect": "On Summon: +2 Bulk for each unplayed dice with BONE face.",
     "lore": "Carved from a finger bone could be yours but you don't remember."
   },
   "COLD_HEARTH": {
@@ -126,17 +126,17 @@
   },
   "CROWN_OF_THE_LICH": {
     "name": "Crown of the Lich",
-    "effect": "On Summon of a Ritual, Quartet or Quintet: x2 Count.",
+    "effect": "On Summon of a Ritual, Quartet or Quintet: x2 Bulk.",
     "lore": "Heavy is the head that wears the heavy crown."
   },
   "LAST_RITES": {
     "name": "Last Rites",
-    "effect": "On your last Summon of a battle: x3 Count.",
+    "effect": "On your last Summon of a battle: x3 Bulk.",
     "lore": "The last remains of a glorious battle."
   },
   "ELEMENTAL_CONVERGENCE": {
     "name": "Elemental Bracelet",
-    "effect": "On Summon, once all 6 elements have scored this battle: x3 Count.",
+    "effect": "On Summon, once all 6 elements have scored this battle: x3 Bulk.",
     "lore": "Six coloured stones that glow together."
   },
   "BLOOD_MOON": {

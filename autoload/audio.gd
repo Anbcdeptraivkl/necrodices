@@ -10,10 +10,14 @@ const SFX_DIR := "res://assets/audio/sfx/%s.wav"
 const MUSIC_PATHS := {
 	"night": "res://assets/audio/music/night_loop.wav",
 	"shop": "res://assets/audio/music/shop_loop.wav",
+	"battle": "res://assets/audio/music/battle_loop.wav",
+	"boss": "res://assets/audio/music/boss_loop.wav",
+	"victory": "res://assets/audio/music/victory.wav",
+	"defeat": "res://assets/audio/music/defeat.wav",
 }
 const SFX_NAMES: Array[String] = [
 	"roll", "select", "deselect", "bind", "unbind", "summon", "tick", "clone", "slam", "hit",
-	"win", "lose", "coin", "buy", "sell", "click", "error", "reroll_shop", "shackle", "page",
+	"win", "lose", "coin", "buy", "sell", "click", "error", "reroll_shop", "shackle", "page", "special_summon", "special_hit",
 ]
 const POOL_SIZE := 8
 const TICK_MAX_SEMITONES := 12
@@ -24,6 +28,7 @@ var _unlocked := false
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _next_sfx := 0
 var _sfx_cache: Dictionary = {}       # name -> AudioStream
+var _music_cache: Dictionary = {}     # name -> AudioStream
 var _reported: Dictionary = {}        # names already reported by push_error
 var _music_players: Array[AudioStreamPlayer] = []
 var _music_fade: Array[float] = [0.0, 0.0]  # per-player crossfade factor 0..1
@@ -71,6 +76,15 @@ func play(sfx_name: String, semitones: float = 0.0) -> void:
 	p.pitch_scale = pow(2.0, semitones / 12.0)
 	p.volume_db = linear_to_db(_sfx_linear)
 	p.play()
+
+
+## Resolve input cues at encounter entry. The first real click should not load a WAV.
+func warm_battle_cues() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	for cue in ["select", "deselect", "roll", "summon", "special_summon", "hit", "special_hit", "tick"]:
+		_sfx_stream(cue)
+	_music_stream("victory")
 
 
 ## Counter tick for the score count-up: +1 semitone per step, capped (GAME_SPEC §11.4).
@@ -157,16 +171,19 @@ func _sfx_stream(sfx_name: String) -> AudioStream:
 
 
 func _music_stream(track: String) -> AudioStream:
+	if _music_cache.has(track):
+		return _music_cache[track]
 	var stream := load(MUSIC_PATHS[track]) as AudioStream
 	if stream == null:
 		_report("music '%s' failed to load" % track)
 		return null
 	var wav := stream as AudioStreamWAV
-	if wav != null and wav.loop_mode != AudioStreamWAV.LOOP_FORWARD:
+	if wav != null and track not in ["victory", "defeat"] and wav.loop_mode != AudioStreamWAV.LOOP_FORWARD:
 		# The loop is set here instead of in a hand-written .import; the files are whole bars.
 		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		wav.loop_begin = 0
 		wav.loop_end = int(round(wav.get_length() * wav.mix_rate))
+	_music_cache[track] = stream
 	return stream
 
 

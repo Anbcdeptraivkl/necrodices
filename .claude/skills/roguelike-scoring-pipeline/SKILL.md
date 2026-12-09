@@ -17,6 +17,8 @@ items, numbers and order.
    static function on plain data (`RefCounted`, no `Node`, no RNG). Projected damage,
    AI/bot evaluation, the real combat and the tests call this same function. A second "quick
    estimate" drifts from the rules the first time an item is added.
+   For a single UI refresh, calculate one preview and feed it to every consumer (score,
+   projected damage and breakdown) so a valid selection does not repeat the expensive path.
 2. **Previews never fire side effects — but they simulate them.** Commit-time effects
    (counters, money from a face) happen in the commit command, not in `score()`. A preview
    applies those same commit effects to *copies* (relic counters, money, summons left − 1) and

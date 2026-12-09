@@ -19,7 +19,7 @@ func _init(tree: SceneTree, check: Callable) -> void:
 
 
 func early_nights() -> void:
-	await _play("SIM0", 6, 1.0)
+	await _play("SIM1", 6, 1.0)
 
 
 func through_victory() -> void:
@@ -87,6 +87,7 @@ func _battle(screen: Node) -> bool:
 		return false
 	var hp_bar: HpBar = screen.get_node("%HpBar")
 	_expect(is_zero_approx(hp_bar.shown_hp), "winning playback leaves zero HP on screen")
+	_expect(is_zero_approx(hp_bar.projected), "resolved battle leaves no future HP projection")
 	_expect(Game.run.money == money + Economy.total(Game.last_spoils), "Spoils credited once")
 	var bonus := Game.last_spoils.filter(func(line: Dictionary) -> bool: return line["key"] == "spoils_unused_summons")
 	if enc.summons_left > 0:
@@ -143,8 +144,11 @@ func _summon(screen: Node, enc: EncounterState) -> bool:
 func _market(battle: int, exercise_resume: bool) -> void:
 	var screen := _tree.current_scene
 	_expect(Game.run.shop.reroll_count == 0, "market reroll escalation resets per visit")
-	if exercise_resume and battle == 0:
+	if battle == 5:
+		var hp_override: float = Game.run.debug_hp_mult
 		await _resume_open_coffer(screen)
+		if Game.run != null:
+			Game.run.debug_hp_mult = hp_override
 		if not _expect(_tree.current_scene.name == "Shop", "Continue returned to Crypt Market"):
 			return
 		screen = _tree.current_scene
@@ -158,7 +162,8 @@ func _market(battle: int, exercise_resume: bool) -> void:
 		var item: Dictionary = Game.run.shop.cards[card.slot]
 		if item["kind"] == ShopState.KIND_GEM:
 			_press(card, "%Use")
-		elif item["kind"] in [ShopState.KIND_RELIC, ShopState.KIND_DIE]:
+		elif item["kind"] == ShopState.KIND_DIE or (item["kind"] == ShopState.KIND_RELIC
+				and (battle >= 5 or Game.run.relics.size() < Game.run.relic_slots(Game.db) - 1)):
 			_press(card, "%Buy")
 		await _frames()
 	_press(screen.get_node("%Gear"), "%Buy")
@@ -171,7 +176,7 @@ func _market(battle: int, exercise_resume: bool) -> void:
 
 func _resume_open_coffer(screen: Node) -> void:
 	var card: ShopCard = screen.get_node("%Coffers").get_child(0)
-	if not _expect(_press(card, "%Buy"), "can open first-visit trinket coffer"):
+	if not _expect(_press(card, "%Buy"), "can open the first Night 3 trinket coffer"):
 		return
 	await _frames()
 	if not _expect(not Game.run.shop.open_coffer.is_empty(), "coffer purchase generated choices"):

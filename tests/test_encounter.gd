@@ -94,6 +94,38 @@ func test_preview_equals_summon() -> void:
 			_check(run.relics[0].counter >= counter, "counter only moves on summon")
 
 
+func test_rainbow_visual_pool_and_rng() -> void:
+	for missing in RulesRegistry.ELEMENTS:
+		var faces: Array[String] = []
+		for element in RulesRegistry.ELEMENTS:
+			if element != missing:
+				faces.append(element if element == "BONE" else element + "4")
+		var enc := Fixtures.battle()
+		Fixtures.set_tray(enc, faces)
+		Fixtures.pick(enc, [0, 1, 2, 3, 4])
+		var before := enc.run.rng.to_dict()
+		var preview := enc.preview()
+		var pool := EncounterState.rainbow_pool(Fixtures.db(), preview)
+		_eq(pool.size(), 5, "five eligible appearances")
+		_check(not pool.has(Fixtures.db().rainbow_variants[missing]), "absent element stays out")
+		_eq(enc.run.rng.to_dict(), before, "preview never draws an appearance")
+		_check(enc.summon(), "Rainbow summons")
+		var squad := enc.squads[0]
+		_check(pool.has(squad.appearance()), "committed appearance is eligible")
+		_eq(squad.unit_id, ContentDb.PARADE_UNIT, "visual variants share the scoring identity")
+		_eq(squad.strength(), preview.strength(), "appearance cannot alter the score")
+		for stream in before:
+			if stream != "RAINBOW":
+				_eq(enc.run.rng.to_dict()[stream], before[stream], "other RNG streams unchanged")
+		var expected := RngStreams.from_dict(enc.run.seed, before)
+		_eq(squad.appearance(), expected.pick("RAINBOW", pool), "seeded selection is reproducible")
+	var old := RngStreams.create("OLD_SAVE").to_dict()
+	old.erase("RAINBOW")
+	var migrated := RngStreams.from_dict("OLD_SAVE", old)
+	_eq(migrated.to_dict()["RAINBOW"], RngStreams.create("OLD_SAVE").to_dict()["RAINBOW"],
+		"old saves initialize the new stream")
+
+
 func test_bell_ringer_shackles() -> void:
 	var enc := Fixtures.battle(["BELL_RINGER"])
 	enc.roll()

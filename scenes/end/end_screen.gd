@@ -27,4 +27,4 @@ func _ready() -> void:
 	%ToTitle.pressed.connect(func() -> void:
 		Audio.play("click")
 		Game.goto("title"))
-	Audio.music("" if not won else "night")
+	Audio.music("victory" if won else "defeat")

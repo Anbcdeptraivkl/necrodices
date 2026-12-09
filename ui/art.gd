@@ -66,6 +66,13 @@ static func kind_colour(kind: String) -> Color:
 	return PALETTE[KIND_COLOURS.get(kind, "N7")]
 
 
+static func rarity_colour(rarity: String) -> Color:
+	match rarity:
+		"UNCOMMON": return PALETTE["L1"]
+		"RARE": return PALETTE["I1"]
+	return PALETTE["N6"]
+
+
 static func hunter_name_colour(role: String, enraged: bool) -> Color:
 	if enraged:
 		return PALETTE["R1"]

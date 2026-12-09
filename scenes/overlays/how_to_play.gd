@@ -5,7 +5,7 @@ const PAGES := 4
 
 var _page := 0
 @onready var _image: TextureRect = %Image
-@onready var _text: Label = %Text
+@onready var _text: RichTextLabel = %Text
 @onready var _prev: Button = %Prev
 @onready var _next: Button = %Next
 @onready var _close: Button = %Close
@@ -29,6 +29,7 @@ func _go(page: int) -> void:
 	_page = clampi(page, 0, PAGES - 1)
 	Audio.play("page")
 	_image.texture = Art.ui("howto_%d" % (_page + 1))
-	_text.text = Game.db.text("howto_%d" % (_page + 1))
+	%Step.text = Game.db.text("howto_step") % [_page + 1, Game.db.text("howto_heading_%d" % (_page + 1))]
+	_text.text = InfoText.stat_markup(Game.db.text("howto_%d" % (_page + 1)))
 	_prev.disabled = _page == 0
 	_next.disabled = _page == PAGES - 1

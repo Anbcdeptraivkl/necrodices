@@ -43,11 +43,14 @@ layout_mode = 2
 theme_type_variation = &"MutedLabel"
 autowrap_mode = 3
 
-[node name="Body" type="Label" parent="VBox"]
+[node name="Body" type="RichTextLabel" parent="VBox"]
+theme_type_variation = &"StatText"
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
 unique_name_in_owner = true
 custom_minimum_size = Vector2(108, 0)
 layout_mode = 2
-theme_type_variation = &"BodyLabel"
 autowrap_mode = 3
 
 [node name="Actions" type="HBoxContainer" parent="VBox"]

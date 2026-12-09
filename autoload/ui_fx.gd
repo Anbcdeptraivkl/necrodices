@@ -28,7 +28,7 @@ var _tip_panel: PanelContainer
 var _tip_title: Label
 var _tip_kind: Label     # what the thing is (Trinket / Rare …) in its kind colour
 var _tip_price: Label    # its cost, gold, on a line of its own
-var _tip_body: Label
+var _tip_body: RichTextLabel
 enum Tip { IDLE, WAITING, SHOWN, GRACE }
 
 var _tip_state: Tip = Tip.IDLE
@@ -99,9 +99,13 @@ func _build_tooltip() -> void:
 	_tip_kind = Label.new()
 	_tip_price = Label.new()
 	_tip_price.theme_type_variation = &"GoldLabel"
-	_tip_body = Label.new()
-	_tip_body.theme_type_variation = &"BodyLabel"
-	for label: Label in [_tip_title, _tip_kind, _tip_price, _tip_body]:
+	_tip_body = RichTextLabel.new()
+	_tip_body.theme_type_variation = &"StatText"
+	_tip_body.bbcode_enabled = true
+	_tip_body.fit_content = true
+	_tip_body.scroll_active = false
+	_tip_body.autowrap_mode = TextServer.AUTOWRAP_OFF
+	for label: Control in [_tip_title, _tip_kind, _tip_price, _tip_body]:
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE  # no autowrap: lines are wrapped by _wrap
 		box.add_child(label)
 	_tip_panel.add_child(box)
@@ -226,7 +230,12 @@ func _show_tip(target: Control) -> void:
 	_tip_kind.add_theme_color_override(&"font_color", kind_colour)
 	_tip_price.text = price
 	_tip_price.visible = price != ""
-	_tip_body.text = _wrap(font, body, inner)
+	var wrapped := _wrap(font, body, inner)
+	var width := 0.0
+	for line in wrapped.split("\n"):
+		width = maxf(width, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x)
+	_tip_body.custom_minimum_size.x = ceilf(width)
+	_tip_body.text = InfoText.stat_markup(wrapped)
 	_tip_body.visible = body != ""
 	_tip_panel.reset_size()
 	var size := _tip_panel.get_combined_minimum_size()

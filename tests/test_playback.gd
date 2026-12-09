@@ -2,6 +2,12 @@ extends TestSuite
 ## Summon playback timing (GAME_SPEC §11, D-P01): within each stage (combo shakes, dice,
 ## trinkets) every step is 5 % shorter than the one before, never below half its base length.
 
+func test_special_bulk_size() -> void:
+	_eq(HordeRenderer.special_size(0), 32.0, "single starts twice as big as a 16px horde unit")
+	_eq(HordeRenderer.special_size(25), 40.0, "Bulk grows the silhouette")
+	_eq(HordeRenderer.special_size(500), 64.0, "large Bulk is visually capped")
+
+
 const COVERS: Array[String] = ["fx/battle_player.gd"]
 
 

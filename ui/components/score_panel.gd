@@ -5,14 +5,15 @@ extends PanelContainer
 ## bounce on the box that changed (counters tick, ART_SPEC §8).
 ## Like Balatro's burning score, both boxes catch fire while the shown numbers would finish the
 ## hunter (army before this group + Power × Count ≥ HP): the fire grows out of each box in its
-## own colours (`fx/score_fire.gdshader`) and rises higher the further the HP is passed (D-P02).
+## own colours (baked sprite strips) and rises higher the further the HP is passed (D-P02).
 
 const PUNCH := Vector2(1.3, 1.3)
 const PUNCH_TIME := 0.12
 const FIRE_H := 10      # rows of fire rect above the box; tips stop 2 short, clear of the panel's top border (FireRoom 8)
-const POWER_FIRE := ["I1", "I2", "N7"]   # face, mid, hot
-const COUNT_FIRE := ["R1", "F1", "F2"]
-const FIRE_SEEDS := [23.0, 40.0]           # noise offsets chosen on previews: fat, separate tongues
+const FIRE_WIDTH := 48
+const FIRE_FRAMES := 8
+const FIRE_RATE := 10.0
+const FIRE_SHEETS := ["score_power", "score_bulk"]
 
 var _p := 0.0
 var _c := 0.0
@@ -21,14 +22,19 @@ var _hp := 0.0
 var _projected := -1.0
 var _base := 0.0        # the army before the group shown in the boxes
 var _lethal := false
+var _heat := 0.0
+var _clock := 0.0
+var _fire_frame := -1
+var _forced_frame := false
+var _frames: Array[Array] = []
 @onready var _power: Label = %Power
 @onready var _count: Label = %Count
 @onready var _total: Label = %Total
 @onready var _army_label: Label = %Army
 @onready var _power_box: Control = %PowerBox
 @onready var _count_box: Control = %CountBox
-@onready var _power_fire: ColorRect = %PowerFire
-@onready var _count_fire: ColorRect = %CountFire
+@onready var _power_fire: TextureRect = %PowerFire
+@onready var _count_fire: TextureRect = %CountFire
 
 
 func show_squad(p: float, c: float) -> void:
@@ -108,33 +114,54 @@ static func burning(base: float, p: float, c: float, army: float, projected: flo
 
 func _update_blaze() -> void:
 	var lethal := burning(_base, _p, _c, _army, _projected, _hp)
+	if lethal and not _lethal:
+		_clock = 0.0
 	_lethal = lethal
+	_power_fire.visible = lethal
+	_count_fire.visible = lethal
+	set_process(lethal and not _forced_frame and not Settings.get_value("reduce_motion"))
+	if not lethal:
+		return
 	var reach := maxf(maxf(_army, _projected), _base + floorf(_p * _c))
-	var heat := clampf(reach / _hp - 1.0, 0.0, 1.0) if lethal else 0.0
-	for b in 2:
-		var fire: ColorRect = [_power_fire, _count_fire][b]
-		fire.visible = lethal
-		if lethal:
-			_place_fire(fire, [_power_box, _count_box][b], [POWER_FIRE, COUNT_FIRE][b], heat, FIRE_SEEDS[b])
+	_heat = clampf(reach / _hp - 1.0, 0.0, 1.0)
+	_place_fire(_power_fire, _power_box)
+	_place_fire(_count_fire, _count_box)
+	_show_frame(int(_clock * FIRE_RATE), _heat)
 
 
-## The fire rect is the box's first child (top level, so the container leaves it alone): it covers
-## FIRE_H rows above the box and the box's top outline row, which the fire paints over; nothing
-## lower, so the number stays clear.
-func _place_fire(fire: ColorRect, box: Control, keys: Array, heat: float, seed: float) -> void:
+func _place_fire(fire: TextureRect, box: Control) -> void:
 	fire.size = Vector2(box.size.x, FIRE_H + 1)
 	fire.global_position = (box.global_position - Vector2(0, FIRE_H)).round()
-	var m := fire.material as ShaderMaterial
-	m.set_shader_parameter(&"size_px", fire.size)
-	m.set_shader_parameter(&"fire_h", float(FIRE_H))
-	m.set_shader_parameter(&"heat", heat)
-	m.set_shader_parameter(&"seed", seed)
-	m.set_shader_parameter(&"frozen", bool(Settings.get_value("reduce_motion")))
-	m.set_shader_parameter(&"col_face", Art.colour(keys[0]))
-	m.set_shader_parameter(&"col_mid", Art.colour(keys[1]))
-	m.set_shader_parameter(&"col_hot", Art.colour(keys[2]))
-	m.set_shader_parameter(&"col_line", Art.colour("N0"))
+
+
+func _show_frame(frame: int, heat: float) -> void:
+	var index := roundi(clampf(heat, 0.0, 1.0) * 2.0) * FIRE_FRAMES + frame % FIRE_FRAMES
+	if index == _fire_frame:
+		return
+	_fire_frame = index
+	_power_fire.texture = _frames[0][index]
+	_count_fire.texture = _frames[1][index]
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	_show_frame(int(_clock * FIRE_RATE), _heat)
+
+
+## Capture tooling uses discrete frames, with an optional heat override.
+func capture_blaze(frame: int, heat: float) -> void:
+	_forced_frame = true
+	set_process(false)
+	_show_frame(frame, _heat if heat < 0.0 else heat)
 
 
 func _ready() -> void:
+	# Build and upload the small atlases before the first lethal pick, during scene entry.
+	for name: String in FIRE_SHEETS:
+		var frames: Array[Texture2D] = []
+		for i in FIRE_FRAMES * 3:
+			frames.append(Art.vfx(name, FIRE_WIDTH, i))
+		_frames.append(frames)
+	_show_frame(0, 0.0)
+	set_process(false)
 	resized.connect(_update_blaze)

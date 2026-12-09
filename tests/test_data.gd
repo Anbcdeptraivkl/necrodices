@@ -13,9 +13,9 @@ func _db() -> ContentDb:
 
 func test_counts() -> void:
 	var db := _db()
-	_eq(db.units.size(), 32, "units")
+	_eq(db.units.size(), 39, "units")
 	_eq(db.combos.size(), 8, "combos")
-	_eq(db.rituals.size(), 4, "rituals")
+	_eq(db.rituals.size(), 6, "rituals")
 	_eq(db.relics.size(), 30, "trinkets")
 	_eq(db.ids_of_kind(db.consumables, "POTION").size(), 17, "potions")
 	_eq(db.ids_of_kind(db.consumables, "GEM").size(), 8, "gems")

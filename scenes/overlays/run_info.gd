@@ -40,6 +40,7 @@ func setup(db: ContentDb, run: RunState) -> void:
 	%Title.visible = false
 	%CombosTitle.text = db.text("lbl_combos")
 	%RitualsTitle.text = db.text("lbl_rituals")
+	_rituals.add_child(_label(db.text("hint_special_combos"), &"MutedLabel"))
 	_close.text = db.text("btn_close")
 	for page: String in PAGES:
 		var b := Button.new()
@@ -82,7 +83,6 @@ func _entries(page: String) -> Array:
 					if _db.units[id]["kind"] == kind:
 						var tint := PackedStringArray(["LEAF", "VOLT"]) if kind == "WISP" else PackedStringArray()
 						var info := InfoText.unit(_db, id, tint)
-						info["body"] = "%s\n%s" % [InfoText.unit_recipe(_db, id), info["body"]]
 						out.append([id, Art.unit(id, 0, tint), Color(0, 0, 0, 0), info])
 		"hunters":
 			for id: String in _db.enemies:
@@ -94,7 +94,7 @@ func _entries(page: String) -> Array:
 			for rarity: String in RulesRegistry.RARITIES:
 				for id: String in _db.relics:
 					if _db.relics[id]["rarity"] == rarity:
-						out.append([id, Art.relic(id), Art.kind_colour("RELIC"), InfoText.relic_offer(_db, id)])
+						out.append([id, Art.relic(id), Art.rarity_colour(rarity), InfoText.relic_offer(_db, id)])
 		"potions", "gems":
 			var kind := "POTION" if page == "potions" else "GEM"
 			for id: String in _db.consumables:
@@ -136,11 +136,13 @@ func _show_detail(key: String) -> void:
 	var info: Dictionary = _infos.get(key, {})
 	%DetailIcon.texture = info.get("icon")
 	%DetailTitle.text = info.get("title", "")
-	%DetailKind.text = info.get("kind", "")
+	%DetailKind.text = info.get("kind", "") if _page == "trinkets" else ""
+	%DetailKind.visible = %DetailKind.text != ""
 	%DetailKind.add_theme_color_override(&"font_color", info.get("kind_colour", Art.colour("N6")))
 	%DetailPrice.text = info.get("price", "")
 	%DetailPrice.visible = %DetailPrice.text != ""
-	%DetailBody.text = info.get("body", "")
+	%DetailBody.text = "" if _page == "units" else InfoText.stat_markup(info.get("body", ""))
+	%DetailBody.visible = %DetailBody.text != ""
 	%DetailLore.text = info.get("lore", "")
 
 
@@ -148,6 +150,8 @@ func _build_overview() -> void:
 	var order := _db.combo_order.duplicate()
 	order.reverse()
 	for id: String in order:
+		if id == "RITUAL":
+			continue
 		var lv := _run.level_of(id)
 		var stats := _db.combo_stats(id, lv)
 		var style := &"GoldLabel" if lv > 1 else &"BodyLabel"
@@ -165,7 +169,15 @@ func _build_overview() -> void:
 		var name := _label(_db.combos[id]["name"], style)
 		_combos.add_child(name)
 		_combos.add_child(_label(_db.text("lbl_level_short") % lv, style))
-		_combos.add_child(_label("%s × %s" % [RelicEval.fmt(stats.x), RelicEval.fmt(stats.y)], style))
+		var score := RichTextLabel.new()
+		score.theme_type_variation = &"StatText"
+		score.bbcode_enabled = true
+		score.fit_content = true
+		score.scroll_active = false
+		score.autowrap_mode = TextServer.AUTOWRAP_OFF
+		score.custom_minimum_size.x = 74
+		score.text = InfoText.formula(stats.x, stats.y)
+		_combos.add_child(score)
 		for c in [icon, glyphs, name]:
 			InfoPanel.attach(c, func() -> Dictionary: return InfoText.combo(_db, id, lv))
 	for ritual: Dictionary in _db.rituals:
@@ -173,11 +185,12 @@ func _build_overview() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override(&"separation", 2)
 		var icon := _cell(Art.unit(unit), Vector2(18, 18))
-		InfoPanel.attach(icon, func() -> Dictionary: return InfoText.unit(_db, unit))
 		row.add_child(icon)
+		var core: String = ritual["core"]
+		for i in 2:
+			row.add_child(_cell(Art.glyph(core, true), Vector2(9, 18)))
 		for e: String in ritual["elements"]:
-			row.add_child(_cell(Art.glyph(e, true), Vector2(9, 18)))
-			if e == ritual["core"]:
+			if e != core:
 				row.add_child(_cell(Art.glyph(e, true), Vector2(9, 18)))
 		row.add_child(_label(" " + _db.units[unit]["name"], &"BodyLabel"))
 		_rituals.add_child(row)

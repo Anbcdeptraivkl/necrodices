@@ -399,3 +399,58 @@ Smallest playable test: Night 1-2 with the v2 rules and placeholder-quality new 
 - **Open.** The designer owns the manual playtest. Web export, itch.io browser QA and frame-time
   measurements still need evidence from a current build. Track the remaining art batches in
   [ART_REWORK_PLAN.md](ART_REWORK_PLAN.md#5-batches).
+
+## 13. Desktop Web playtest build (2026-12-09)
+
+- Exported `84e65d1` with Godot 4.6.3 and the single-threaded Web release preset.
+- Local build and ZIP are in `build/playtest-84e65d1/`. The ZIP has nine files with
+  `index.html` at the root. Serve the build with `Serve Necrodicer.cmd` on port 8063.
+- Chrome smoke test covered Title → Night Map → first battle → Roll → Summon with no
+  console errors. Core, UI, data and art checks passed.
+- Designer playtest, itch.io iframe QA and browser frame-time measurements are open.
+
+## 14. December playtest feedback pass (2026-12-09)
+
+- One scored preview feeds the Battle panels on each refresh. Retain tray indices for
+  picking and scoring. Inspect and Market face rows are sorted by points.
+- The Codex shows six Special Combinations with the repeated core first in every row.
+  Fumble, Bulk and Reward are display terms. Battle and Market use the shorter copy,
+  new rarity colours and Gem/Rune feedback, and the four tutorial images were recaptured.
+- Special units have grounded 32–64 px silhouettes and coloured outlines. Bulk numbers
+  remain in group inspection. Shake belongs to Attack impacts. Added battle and boss loops,
+  victory/defeat stingers and two special group sound cues.
+- Across 1,000 fixed-seed bot runs, baseline reached Night 4 in 60.2% and won 3.1%.
+  With six Rituals and original HP, 69.4% and 7.9%. With six Rituals and the 20% higher
+  Night 2–8 base HP, 59.7% and 3.1%. In the final sample, 98.3% beat the first Mob.
+- Final desktop Web build is in `build/playtest-2026-12-09-final/`, served locally on
+  port 8064. Chrome smoke covers Title → Battle → Spoils → Market → reload and Continue.
+  Manual playtest is for verifying the submitted feedback and reporting remaining defects.
+
+## 15. December playtest follow-up (2026-12-09)
+
+- The lethal indicator uses baked frames, and a UI regression test exercises the third and
+  fourth picks for Duo and Ritual plus deselection. Attack score and controls have separate
+  vertical space. How to Play numbers each page and uses complete UI clusters.
+- Dice and coffers unlock at the first Night 3 Market. At unchanged HP, 1,000 `SIM` bot
+  runs reached Night 4 in 40.3% and won 2.1%, down from 59.7% and 3.1% in the previous pass.
+- Rainbow uses six appearances and an independent stream. Battle/Boss use separate
+  arrangements, winning a fight starts the Victory cue, and special attacks use a dedicated hit.
+- 73 core cases and 12 UI cases passed, including a real-HP replay through Night 2 and a
+  24-battle reduced-HP replay through Victory. The updated Web export is
+  `build/playtest-2026-12-09-r2/` on port 8065. Headless Chrome reached Spoils, Market and
+  restored the save via Continue. Listening and performance on the designer's setup remain open.
+
+## 16. Rainbow art checkpoint (2026-12-09)
+
+- Bone Mammoth, Fire Hydra, Volt King Dragon, Ice Yeti, Leaf Druid and Metal Iron Boar
+  are wired into Battle and Codex. Fire uses the original two-frame Hydra sheet.
+- Briar Mimic and Cinder Manticore ship with the designer's latest edits. The three
+  designer sheets retain their pixel hashes and art ownership. Rainbow keeps its
+  existing elemental pool and scoring identity.
+- Review build: `build/playtest-2026-12-09-rainbow/`. The designer's colour pass is next.
+- Reviewed three silhouette revisions. Retained the first Mammoth and Druid for the
+  designer's next pass. The accepted Iron Boar uses the revised low snout and bristled
+  shoulders. Pose references:
+  [Natural History Museum mammoth](https://www.nhm.ac.uk/discover/were-all-mammoths-woolly.html),
+  [National Archaeological Museum centaur](https://www.namuseum.gr/en/monthly_artefact/that-monstrous-host-of-double-form-man-joined-to-steed-1/),
+  [Mammal Society wild boar](https://mammal.org.uk/british-mammals/wild-boar).

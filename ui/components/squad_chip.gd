@@ -15,5 +15,5 @@ func _ready() -> void:
 
 
 func show_squad(db: ContentDb, s: Squad) -> void:
-	_icon.texture = Art.unit(s.unit_id, 0, s.unit_elements)
+	_icon.texture = Art.unit(s.appearance(), 0, s.unit_elements)
 	InfoPanel.attach(self, func() -> Dictionary: return InfoText.squad(db, s))

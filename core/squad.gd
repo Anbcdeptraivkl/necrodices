@@ -7,6 +7,7 @@ extends RefCounted
 
 var combo := ""
 var unit_id := ""
+var rainbow_variant := ""  # cosmetic only; unit_id remains the scorer identity
 var unit_elements: PackedStringArray = []  # Wisp tint (two elements) or the unit's elements
 var dice: PackedInt32Array = []            # tray index per picked position
 var faces: Array[Face] = []                # copies, pick order
@@ -19,6 +20,10 @@ var luck := {}
 var result: ScoreResult
 var money := 0                              # earned at commit (SUMMON trinkets, lucky money)
 var broken: PackedInt32Array = []          # tray indices whose GLASS rune shattered
+
+
+func appearance() -> String:
+	return rainbow_variant if not rainbow_variant.is_empty() else unit_id
 
 
 func scored_count(element: String) -> int:

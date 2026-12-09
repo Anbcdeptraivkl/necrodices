@@ -2,9 +2,9 @@ class_name RngStreams
 extends RefCounted
 ## Named, seeded RNG streams (GAME_SPEC §10.1): one per concern so that drawing in one (a
 ## shop reroll) never shifts another (tomorrow's dice). States are saved with the run.
-## ROLL faces · LUCK lucky / glass runes · DICE new dice · SHOP market · ENEMY · BOSS.
+## ROLL faces · LUCK lucky / glass runes · DICE new dice · SHOP market · ENEMY · BOSS · RAINBOW appearance.
 
-const NAMES: PackedStringArray = ["ROLL", "LUCK", "DICE", "SHOP", "ENEMY", "BOSS"]
+const NAMES: PackedStringArray = ["ROLL", "LUCK", "DICE", "SHOP", "ENEMY", "BOSS", "RAINBOW"]
 
 var _streams := {}
 
@@ -73,7 +73,8 @@ func to_dict() -> Dictionary:
 static func from_dict(run_seed: String, d: Dictionary) -> RngStreams:
 	var s := create(run_seed)
 	for n in NAMES:
-		s.stream(n).state = int(d[n])
+		if d.has(n):
+			s.stream(n).state = int(d[n])
 	return s
 
 

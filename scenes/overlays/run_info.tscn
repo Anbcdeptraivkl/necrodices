@@ -128,11 +128,14 @@ layout_mode = 2
 theme_type_variation = &"GoldLabel"
 horizontal_alignment = 1
 
-[node name="DetailBody" type="Label" parent="VBox/Entries/Detail/VBox"]
+[node name="DetailBody" type="RichTextLabel" parent="VBox/Entries/Detail/VBox"]
+theme_type_variation = &"StatText"
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
 unique_name_in_owner = true
 custom_minimum_size = Vector2(166, 0)
 layout_mode = 2
-theme_type_variation = &"BodyLabel"
 autowrap_mode = 3
 
 [node name="DetailLore" type="Label" parent="VBox/Entries/Detail/VBox"]

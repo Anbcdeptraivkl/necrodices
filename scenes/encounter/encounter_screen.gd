@@ -25,6 +25,7 @@ var _pips: Array[Control] = []
 var _spoils: Array[Dictionary] = []
 var _refresh_queued := false
 var _shown_squads := 0     # squads whose playback has finished (chips shown)
+var _loadout_dirty := true
 var _attack_ready := false  # the army beats the HP: ATTACK! breathes
 @onready var _top: TopBar = %TopBar
 @onready var _stage: BattleStage = %Stage
@@ -51,7 +52,8 @@ func _ready() -> void:
 	_stage.reduce_motion = Settings.get_value("reduce_motion")
 	_stage.shake_on = Settings.get_value("screen_shake")
 	_stage.squad_scored.connect(_on_squad_scored)
-	Audio.music("night")
+	Audio.warm_battle_cues()
+	Audio.music("boss" if enc.entry["role"] == "BOSS" else "battle")
 	if not enc.started:
 		enc.begin()
 	_refresh()
@@ -164,7 +166,8 @@ func _refresh() -> void:
 	for i in _dice.size():
 		_dice[i].show_state(enc.face_at(i), enc.is_picked(i), enc.shackled == i,
 			not busy and enc.can(EncounterState.Verb.SELECT, i))
-	_refresh_pick(busy)
+	var preview: Squad = null if busy else enc.preview()
+	_refresh_pick(busy, preview)
 	_refresh_chips()
 	(%Summons.get_node("Label") as Label).text = db.text("lbl_summons") % enc.summons_left
 	(%Rerolls.get_node("Label") as Label).text = db.text("lbl_rerolls") % enc.rerolls_left
@@ -174,22 +177,25 @@ func _refresh() -> void:
 	%CenterActions.visible = not busy and enc.phase == EncounterState.Phase.AWAIT_ROLL
 	%Roll.visible = enc.can(EncounterState.Verb.ROLL)
 	%Attack.visible = enc.can(EncounterState.Verb.ATTACK)
-	_attack_ready = %Attack.visible and enc.army_resolution().damage >= enc.hp
+	%Roll.set_meta(&"tip", db.text("tip_roll" if enc.squads.is_empty() else "tip_roll_again"))
 	if not busy:
 		_stage.show_army(enc.squads)
 		var army := enc.army_resolution().damage if not enc.squads.is_empty() else 0.0
-		var projected := enc.projected().damage
+		_attack_ready = %Attack.visible and army >= enc.hp
+		var projected := enc.project_preview(preview).damage if preview != null else army
 		_score.show_army(army, enc.hp, projected)
-		_stage.set_projected(projected)
-		_refresh_pips()
-	Loadout.fill_dice(%Dice, run)
+		_stage.set_projected(projected if enc.phase != EncounterState.Phase.DONE else 0.0)
+		_refresh_pips(preview)
+	if _loadout_dirty:
+		Loadout.fill_dice(%Dice, run)
+		_loadout_dirty = false
 	_top.allow_use = not busy and enc.can(EncounterState.Verb.USE_CONSUMABLE)
 	_top.refresh()
 	_top.set_draggable(not busy)
 
 
 ## Pick tray: the picked dice in order, the combo they form and the squad preview.
-func _refresh_pick(busy: bool) -> void:
+func _refresh_pick(busy: bool, preview: Squad) -> void:
 	for k in _pick_slots.size():
 		var slot := _pick_slots[k]
 		var has := k < enc.picked.size()
@@ -198,11 +204,10 @@ func _refresh_pick(busy: bool) -> void:
 			slot.show_state(enc.face_at(enc.picked[k]), false, false, false)
 	if busy:
 		return
-	var preview := enc.preview()
 	if preview != null:
 		var r := preview.result
 		%PickTitle.text = db.text("lbl_pick_combo") % [db.combos[preview.combo]["name"], run.level_of(preview.combo)]
-		%PickPreview.text = "%s × %s = %s" % [Settings.fmt(r.power), Settings.fmt(r.count), Settings.fmt(r.strength)]
+		%PickPreview.text = "[center]" + InfoText.formula(r.power, r.count, r.strength) + "[/center]"
 		_score.show_squad(r.power, r.count)
 	else:
 		%PickTitle.text = ""
@@ -225,10 +230,9 @@ func _refresh_chips() -> void:
 
 
 ## Element pips: scored dice per element this battle, plus the squad being picked.
-func _refresh_pips() -> void:
+func _refresh_pips(p: Squad) -> void:
 	var tally := {}
 	var all: Array[Squad] = enc.squads.duplicate()
-	var p := enc.preview()
 	if p != null:
 		all.append(p)
 	for s in all:
@@ -317,6 +321,7 @@ func _on_summon() -> void:
 	if not enc.summon():
 		Audio.play("error")
 		return
+	_loadout_dirty = _loadout_dirty or not enc.squads[gi].broken.is_empty()
 	_coach.show_once("tut_first_summon")
 	var speed := Settings.speed()
 	for s in BattlePlayer.summon(_stage, gi, enc.squads[gi], army_before, speed):
@@ -343,6 +348,7 @@ func _on_drained() -> void:
 	if not enc.win:
 		get_tree().create_timer(0.8).timeout.connect(func() -> void: Game.goto("end"))
 		return
+	Audio.music("victory")
 	var spoils := _open(SPOILS_SCENE)
 	spoils.call(&"setup", db, _spoils)
 	spoils.connect(&"closed", func(_r: Variant) -> void:
@@ -367,7 +373,10 @@ func _use_consumable(i: int) -> void:
 
 
 func _apply_consumable(i: int, targets: Array[Vector2i]) -> void:
+	var item := run.consumables[i] if i >= 0 and i < run.consumables.size() else ""
 	if enc.use_consumable(i, targets):
+		UpgradeFx.present(self, db, run, item, targets.size())
+		_loadout_dirty = true
 		Audio.play("buy")
 	else:
 		Audio.play("error")

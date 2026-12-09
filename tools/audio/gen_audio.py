@@ -10,6 +10,7 @@ and the loop (set at runtime by autoload/audio.gd) is seamless.
 """
 from __future__ import annotations
 
+import sys
 import wave
 from pathlib import Path
 
@@ -480,7 +481,98 @@ def shop_loop() -> np.ndarray:
     return out
 
 
+def clean_voice(note, length, brass=False):
+    """Additive brass / strings with a smooth envelope. No clipping or pulse-wave buzz."""
+    t = np.arange(length) / SR
+    freq = midi_hz(note)
+    p = 2 * np.pi * freq * t + 0.08 * np.sin(2 * np.pi * 4.2 * t)
+    colour = [1.0, .45, .24, .12, .06] if brass else [1.0, .23, .10, .04]
+    out = sum(gain * np.sin((i + 1) * p) for i, gain in enumerate(colour))
+    envelope = np.minimum(1, t / (0.035 if brass else 0.080))
+    envelope *= np.minimum(1, (length / SR - t) / 0.095)
+    return out * np.maximum(0, envelope) / sum(colour)
+
+
+def drum(length, base=88.0):
+    t = np.arange(length) / SR
+    return np.sin(2 * np.pi * phase(sweep(base * 2.5, base * .58, length))) * \
+        np.minimum(1, t / .008) * np.exp(-t * 18.0)
+
+
+def special_summon(_rng):
+    out = np.zeros(n(.7))
+    for i, note in enumerate([57, 64, 69]):
+        mix_at(out, clean_voice(note, n(.37), brass=True), n(i * .09), .45)
+    return out
+
+
+def special_hit(_rng):
+    out = np.zeros(n(.56))
+    t = np.arange(len(out)) / SR
+    impact = drum(len(out), 104)
+    low = drum(len(out), 54)
+    strike = np.sin(2 * np.pi * phase(sweep(820, 90, len(out)))) * np.exp(-t * 21)
+    shimmer = np.sin(2 * np.pi * 810 * t) * np.sin(2 * np.pi * 47 * t) * np.exp(-t * 13)
+    return (.67 * impact + .38 * low + .30 * strike + .10 * shimmer) * np.minimum(1, t / .005)
+
+
+BATTLE_CHORDS = [(50, 57, 62, 65), (48, 55, 60, 64), (46, 53, 58, 62), (45, 52, 57, 61)]
+BOSS_CHORDS = [(43, 50, 55, 58), (44, 51, 56, 60), (47, 53, 59, 62), (43, 50, 55, 61)]
+
+
+def battle_music(boss=False):
+    chords = BOSS_CHORDS if boss else BATTLE_CHORDS
+    beat = n(0.51 if boss else 0.39)
+    measures = len(chords) * 2
+    out = np.zeros(beat * 4 * measures)
+    for bar in range(measures):
+        root, fifth, upper, third = chords[bar % len(chords)]
+        at = bar * beat * 4
+        for note in (root, fifth, upper, third):
+            mix_at(out, clean_voice(note, 4 * beat), at, .10)
+        accents = [(0, root - 12), (2, fifth - 12), (3, root - 12)] if boss else [
+            (0, root), (1, fifth), (2, root), (3, fifth)]
+        for slot, note in accents:
+            mix_at(out, clean_voice(note, beat), at + slot * beat, .34 if boss else .24)
+            mix_at(out, drum(beat, 77 if boss else 104), at + slot * beat, .42 if boss else .22)
+        melody = [(0, upper, 2), (2, third, 1), (3, fifth, 1)] if boss else [
+            (0, upper + 12, 1), (1, third + 12, 1), (2, fifth + 12, 1), (3, third + 12, 1)]
+        for slot, note, beats in melody:
+            mix_at(out, clean_voice(note, beats * beat, brass=True), at + slot * beat, .24)
+    return out
+
+
+def fanfare(notes, chord):
+    beat = n(.22)
+    out = np.zeros(beat * (len(notes) + 4))
+    for slot, note in enumerate(notes):
+        mix_at(out, clean_voice(note, 2 * beat, brass=True), slot * beat, .44)
+    for note in chord:
+        mix_at(out, clean_voice(note, 4 * beat, brass=True), len(notes) * beat, .23)
+    return out
+
+
+EXTRA_MUSIC = {
+    "battle_loop": battle_music,
+    "boss_loop": lambda: battle_music(boss=True),
+    "victory": lambda: fanfare([60, 64, 67, 72, 76], [48, 60, 64, 67, 72]),
+    "defeat": lambda: fanfare([64, 61, 57, 53, 52], [45, 52, 57, 60]),
+}
+
+
+def write_playtest_audio() -> None:
+    for i, (name, fn) in enumerate((("special_summon", special_summon), ("special_hit", special_hit))):
+        write_wav(SFX_DIR / f"{name}.wav", finish(fn(np.random.default_rng(8110 + i)), SFX_PEAK))
+    for name, fn in EXTRA_MUSIC.items():
+        x = fn()
+        x = finish(x, MUSIC_PEAK)
+        write_wav(MUSIC_DIR / f"{name}.wav", x)
+
+
 def main() -> None:
+    if "--playtest" in sys.argv[1:]:
+        write_playtest_audio()
+        return
     total_bytes = 0
     for i, (name, fn) in enumerate(SFX.items()):
         rng = np.random.default_rng(7000 + i)
@@ -497,6 +589,7 @@ def main() -> None:
         total_bytes += p.stat().st_size
         print(f"{name}: {len(x) / SR:.3f} s, {len(x)} frames")
     print(f"{len(SFX)} sfx + 2 loops written, {total_bytes / 1e6:.2f} MB")
+    write_playtest_audio()
 
 
 if __name__ == "__main__":

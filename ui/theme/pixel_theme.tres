@@ -234,6 +234,45 @@ content_margin_top = 1.0
 content_margin_right = 3.0
 content_margin_bottom = 4.0
 
+[sub_resource type="StyleBoxFlat" id="reroll_normal"]
+bg_color = Color(0.14, 0.59, 0.64, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 3
+border_color = Color(0.10, 0.34, 0.40, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="reroll_hover"]
+bg_color = Color(0.22, 0.69, 0.73, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 3
+border_color = Color(0.11, 0.40, 0.46, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="reroll_pressed"]
+bg_color = Color(0.14, 0.59, 0.64, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.10, 0.34, 0.40, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
+anti_aliasing = false
+
 [resource]
 default_font = ExtResource("f8")
 default_font_size = 8
@@ -324,3 +363,16 @@ BigButton/fonts/font = ExtResource("f12")
 BigButton/font_sizes/font_size = 12
 TrayPanel/base_type = &"PanelContainer"
 TrayPanel/styles/panel = SubResource("tray_box")
+StatText/base_type = &"RichTextLabel"
+StatText/fonts/normal_font = ExtResource("f8")
+StatText/font_sizes/normal_font_size = 8
+StatText/colors/default_color = Color(0.956863, 0.937255, 0.894118, 1)
+StatText/colors/font_outline_color = Color(0.0509804, 0.0392157, 0.0784314, 1)
+RerollButton/base_type = &"SecondaryButton"
+RerollButton/colors/font_color = Color(0.05098, 0.039216, 0.078431, 1)
+RerollButton/colors/font_hover_color = Color(0.05098, 0.039216, 0.078431, 1)
+RerollButton/colors/font_pressed_color = Color(0.05098, 0.039216, 0.078431, 1)
+RerollButton/styles/normal = SubResource("reroll_normal")
+RerollButton/styles/hover = SubResource("reroll_hover")
+RerollButton/styles/pressed = SubResource("reroll_pressed")
+RerollButton/styles/hover_pressed = SubResource("reroll_pressed")

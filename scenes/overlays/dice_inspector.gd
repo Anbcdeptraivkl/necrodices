@@ -22,7 +22,7 @@ func setup(db: ContentDb, run: RunState, consumable: String) -> void:
 	_run = run
 	_consumable = consumable
 	_title.text = db.text("title_dice") if consumable == "" else db.consumables[consumable]["name"]
-	_hint.text = "" if consumable == "" else db.consumables[consumable]["text"]
+	_hint.text = InfoText.target_hint(db, consumable)
 	_confirm.visible = consumable != ""
 	_confirm.text = db.text("btn_confirm")
 	_cancel.text = db.text("btn_close") if consumable == "" else db.text("btn_cancel")
@@ -34,7 +34,7 @@ func setup(db: ContentDb, run: RunState, consumable: String) -> void:
 		num.custom_minimum_size = Vector2(10, 16)
 		num.theme_type_variation = &"MutedLabel"
 		row.add_child(num)
-		for f in Die.FACE_COUNT:
+		for f in run.dice[d].faces_by_points():
 			var tile := FaceTile.new()
 			tile.show_face(run.dice[d].faces[f], d, f)
 			tile.pressed.connect(_on_tile)

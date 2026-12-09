@@ -31,7 +31,7 @@
 | D-05 | Elements | `BONE, FIRE, ICE, LEAF, VOLT, METAL` (canonical order) |
 | D-06 | Rolling | Every roll rolls **all** your dice. No bag, no draw pile. Dice are added, never discarded |
 | D-07 | Per battle | **3 Summons**, **2 Rerolls** (shared). A summon = roll → pick → confirm one squad |
-| D-08 | Squad | Pick **3–5** dice in order; they form one **combo** (§4.3). Score = `floor(Power × Count)` |
+| D-08 | Squad | Pick **3–5** dice in order; they form one **combo** (§4.3). Score = `floor(Power × Bulk)` |
 | D-09 | Order | Squad: combo base → scored dice left→right (points, rune) → held-dice runes → **each trinket left→right takes its turn**: its per-die effects over the scored dice left→right, then its group effect |
 | D-10 | Battle end | The player presses **ATTACK!** between summons (or when the summons run out): the army's damage (Σ squads, then RESOLVE trinkets) hits the hunter; ≥ HP wins. Every summon left unused pays $1 (D-G14) |
 | D-11 | Run | 8 Nights × (Mob, Champion, Boss) = 24 battles |
@@ -51,9 +51,9 @@
 | **Pick** | select | choose 3–5 dice in order; they fly into the **Pick Tray** |
 | **Summon** | hand | confirm the pick: the squad scores and joins the army |
 | **Combo** | poker hand | the pattern of the picked dice (§4.3) |
-| **Squad** | played hand | one summoned combo: unit, Power, Count, strength |
-| **Power / Count** | chips / mult | running totals; Count is also the number of soldiers |
-| **Strength** | hand score | `floor(Power × Count)` of one squad |
+| **Squad** | played hand | one summoned combo: unit, Power, Bulk, strength |
+| **Power / Bulk** | chips / mult | running totals; Bulk is also the number of soldiers |
+| **Strength** | hand score | `floor(Power × Bulk)` of one squad |
 | **Army** | round score | all squads of this battle; damage = Σ strength, then RESOLVE trinkets |
 | **Held dice** | cards held in hand | dice showing but not picked when you summon |
 | **Battle** | blind | one fight against one hunter |
@@ -111,7 +111,7 @@ Combos are read from the **elements** of the picked dice (WILD rune = any elemen
 | 4 | Rainbow | 5 different elements | all 5 |
 | 3 | Trio | 3 of one element | those 3 |
 | 2 | Duo Pact | 2 of one + 2 of another | those 4 |
-| 1 | Rabble | anything else | the single highest-points die |
+| 1 | Fumble | anything else | the single highest-points die |
 
 - TOMB faces are never part of a pattern but **always score** (Stone card).
 - WILD faces resolve to the assignment giving the highest rank, then the most scored points;
@@ -119,9 +119,10 @@ Combos are read from the **elements** of the picked dice (WILD rune = any elemen
 - "Those dice" = the first matching dice in pick order.
 
 Rituals (core in bold): Headless Horseman **BONE**·FIRE·LEAF, Stitched Golem BONE·**VOLT**·METAL,
-Witch Queen **ICE**·LEAF·VOLT, Clockwork Kraken FIRE·ICE·**METAL**.
+Witch Queen **ICE**·LEAF·VOLT, Clockwork Kraken FIRE·ICE·**METAL**,
+Cinder Manticore BONE·**FIRE**·METAL, Briar Mimic ICE·**LEAF**·METAL.
 
-Combo odds with 5 uniform dice (200k trials, `docs/design/combo_odds.md`): Rabble 37%, Duo Pact
+Historical v2 combo odds with 5 uniform dice (200k trials, `docs/design/combo_odds.md`): Fumble 37%, Duo Pact
 20%, Trio 14%, Ritual 13%, Rainbow 9%, Full Moon 4%, Quartet 2%, Quintet 0.1% — rerolling
 toward one element moves the mass to Trio / Quartet. A 3-distinct-element ritual was rejected:
 it appeared in 45% of rolls.
@@ -130,18 +131,18 @@ it appeared in 45% of rolls.
 
 | Combo | Unit |
 |---|---|
-| Rabble | Wisp, tinted by the two most common picked elements |
+| Fumble | Wisp, tinted by the two most common picked elements |
 | Duo Pact X+Y | the hybrid of X+Y (§6.2), else Wisp(X, Y) |
 | Trio X | the T1 unit of X |
 | Full Moon 3X+2Y | the hybrid of X+Y, else the T1 unit of X |
-| Rainbow | Phantom Parade |
+| Rainbow | One of six elemental appearances, chosen uniformly from the scored elements on Summon |
 | Ritual | that ritual's unit |
 | Quartet X | the Elite of X |
 | Quintet X | the Legend of X |
 
-Units carry no stats in v2; combos do. **Horde** units (T1, hybrid, Wisp) show Count soldiers;
-**single** units (Elite, Ritual, Parade) and **legends** show one big body and a Count badge;
-a group that would finish the hunter sets the Power / Count boxes on fire (ART_SPEC §10, D-P02).
+Units carry no stats in v2; combos do. **Horde** units (T1, hybrid, Wisp) show Bulk soldiers;
+**single** units (Elite, Ritual, Parade) and **legends** show one outlined body scaled by Bulk;
+a group that would finish the hunter sets the Power / Bulk boxes on fire (ART_SPEC §10, D-P02).
 
 ### 4.5 Battle state machine
 
@@ -173,23 +174,23 @@ One rune per face. A rune changes the **die body** while that face is up (ART_SP
 | Rune | Balatro | Effect | When |
 |---|---|---|---|
 | SHARP | Bonus | +30 Power | scored |
-| SWARM | Mult | +4 Count | scored |
+| SWARM | Mult | +4 Bulk | scored |
 | WILD | Wild | counts as every element | combo |
-| GLASS | Glass | ×2 Count; 1 in 4 the rune shatters after the summon (face stays) | scored |
-| IRON | Steel | ×1.5 Count | **held** (not picked) when the squad scores |
+| GLASS | Glass | ×2 Bulk; 1 in 4 the rune shatters after the summon (face stays) | scored |
+| IRON | Steel | ×1.5 Bulk | **held** (not picked) when the squad scores |
 | TOMB | Stone | +50 Power, no element, no points; always scores | scored |
 | GILDED | Gold | +$3 at Spoils | showing on a held die after the last summon |
-| LUCKY | Lucky | 1 in 5: +10 Count; 1 in 15: +$20 | scored |
+| LUCKY | Lucky | 1 in 5: +10 Bulk; 1 in 15: +$20 | scored |
 
 Odds and values are data (`economy.json.runes`). Luck and glass are rolled in the SUMMON
 command before scoring; previews assume no luck and no break.
 
 *(stretch, after playtest)* **Die finishes** (Balatro editions, one per die): Ivory +50 Power,
-Spectral +10 Count, Cursed ×1.5 Count — a metallic / ghostly / blood rim on the die body.
+Spectral +10 Bulk, Cursed ×1.5 Bulk — a metallic / ghostly / blood rim on the die body.
 **Marks** (seals): Gold mark +$3 when scored, Echo mark scores the face twice.
 
 ### 4.7 Combo levels (Gems)
-Level L adds `(L − 1) × lvl_p` Power and `(L − 1) × lvl_c` Count to the combo base.
+Level L adds `(L − 1) × lvl_p` Power and `(L − 1) × lvl_c` Bulk to the combo base.
 
 ### 4.8 Spoils (won battle)
 Lines, in order: hunter bounty (`reward_<role>`, Night 8 boss `reward_final`), unused summons
@@ -244,16 +245,16 @@ COMBO 30 × 3 → DIE F4 34 → DIE F2 36 → SHARP 66 → DIE F5 71 → Ember (
 ### 6.1 Elements
 BONE (bone), FIRE (orange), ICE (cyan), LEAF (green), VOLT (yellow), METAL (grey).
 
-### 6.2 Units (32)
+### 6.2 Units (39)
 | Kind | Units |
 |---|---|
 | T1 (Trio) | SKELETON_WARRIOR (B), FIRE_IMP (F), FROST_BAT (I), PUMPKINLING (L), VOLT_GHOST (V), HAUNTED_ARMOR (M) |
 | Hybrid (Duo Pact / Full Moon) | FLAME_SKULL B+F, SCARECROW B+L, SHIELD_SKELETON B+M, STEAM_SLIME F+I, JACK_O_LANTERN F+L, BOG_WITCH I+L, STORM_BANSHEE I+V, TESLA_SPIDER V+M |
-| Ritual | HEADLESS_HORSEMAN, STITCHED_GOLEM, WITCH_QUEEN, CLOCKWORK_KRAKEN |
+| Ritual | HEADLESS_HORSEMAN, STITCHED_GOLEM, WITCH_QUEEN, CLOCKWORK_KRAKEN, CINDER_MANTICORE, BRIAR_MIMIC |
 | Elite (Quartet, single) | LICH (B), HELLHOUND (F), FROST_WRAITH (I), MANDRAKE_BRUTE (L), THUNDER_GHOUL (V), GARGOYLE (M) |
 | Legend (Quintet, 32×32) | BONE_DRAGON (B), EMBER_COLOSSUS (F), FROST_WYRM (I), ELDER_HOLLOW (L), STORM_TITAN (V), IRON_JUGGERNAUT (M) |
-| Parade (Rainbow) | PHANTOM_PARADE |
-| Rabble | WISP |
+| Parade (Rainbow) | RAINBOW_BONE (Mammoth), RAINBOW_FIRE (Hydra), RAINBOW_ICE (Yeti), RAINBOW_LEAF (Druid), PHANTOM_PARADE (King Dragon, Volt), RAINBOW_METAL (Iron Boar). All use PHANTOM_PARADE as the scoring identity |
+| Fumble | WISP |
 
 ### 6.3 Combos (base level 1, per level) *(tunable)*
 | Id | Base P × C | +P / +C per level |
@@ -273,34 +274,34 @@ Timings: **ROLL** (after each roll), **DIE** (per scored die), **SQUAD** (once p
 
 | Id | Timing | Effect | Rarity |
 |---|---|---|---|
-| RATTLE_DRUM | DIE | scored BONE die: +3 Count | C |
+| RATTLE_DRUM | DIE | scored BONE die: +3 Bulk | C |
 | EMBER_JAR | DIE | scored FIRE die: +20 Power | C |
 | FROST_LANTERN | SQUAD | squad has ICE: +5 Power per scored die | C |
-| MOSS_CHARM | DIE | scored LEAF die: +2 Count | C |
-| LIGHTNING_ROD | DIE | scored VOLT die: +10 Power, +1 Count | C |
+| MOSS_CHARM | DIE | scored LEAF die: +2 Bulk | C |
+| LIGHTNING_ROD | DIE | scored VOLT die: +10 Power, +1 Bulk | C |
 | IRON_NAIL | SQUAD | 2+ scored METAL dice: +30 Power | C |
-| GRAVEDIGGER_LAMP | SQUAD | +4 Count | C |
-| TRIO_TOTEM | SQUAD | Trio: +8 Count | C |
-| MOON_CHARM | SQUAD | Full Moon: +10 Count | C |
+| GRAVEDIGGER_LAMP | SQUAD | +4 Bulk | C |
+| TRIO_TOTEM | SQUAD | Trio: +8 Bulk | C |
+| MOON_CHARM | SQUAD | Full Moon: +10 Bulk | C |
 | BONE_SAW | SQUAD | every scored die shows 4+ points: +40 Power | C |
-| WISP_JAR | SQUAD | Rabble: ×3 Count | C |
+| WISP_JAR | SQUAD | Fumble: ×3 Bulk | C |
 | GRAVE_ROBBER | SPOILS | +$2 | C |
-| DEEP_FREEZE | SQUAD | 3+ scored ICE dice: ×1.5 Count | C |
+| DEEP_FREEZE | SQUAD | 3+ scored ICE dice: ×1.5 Bulk | C |
 | LOADED_BONE | ROLL | after a roll with no BONE showing, one die turns to its BONE face | U |
-| THRIFTY_GHOST | SQUAD | +3 Count per reroll left | U |
-| HYBRID_VIGOR | SQUAD | Duo Pact or Full Moon: +6 Count | U |
-| COPYCAT_COFFIN | SQUAD | unit already summoned this battle: +8 Count | U |
-| OVERGROWTH | SQUAD | +1 Count per LEAF squad ever summoned (counter) | U |
-| SPIRIT_BOARD | SQUAD | Rainbow: ×2 Count | U |
+| THRIFTY_GHOST | SQUAD | +3 Bulk per reroll left | U |
+| HYBRID_VIGOR | SQUAD | Duo Pact or Full Moon: +6 Bulk | U |
+| COPYCAT_COFFIN | SQUAD | unit already summoned this battle: +8 Bulk | U |
+| OVERGROWTH | SQUAD | +1 Bulk per LEAF squad ever summoned (counter) | U |
+| SPIRIT_BOARD | SQUAD | Rainbow: ×2 Bulk | U |
 | PIGGY_COFFIN | SQUAD | +2 Power per $1 held | U |
 | GILDED_TOOTH | SUMMON | +$1 per scored BONE die | U |
-| BONE_PILE | SQUAD | +2 Count per held die showing BONE | U |
+| BONE_PILE | SQUAD | +2 Bulk per held die showing BONE | U |
 | COLD_HEARTH | DIE | scored die with 1–2 points: +15 Power | U |
 | GRAND_PROCESSION | SQUAD | +15 Power per squad already summoned this battle | U |
 | TACTICIAN_SKULL | SQUAD | first squad of the battle: ×2 Power | R |
-| CROWN_OF_THE_LICH | SQUAD | Ritual, Quartet or Quintet: ×2 Count | R |
-| LAST_RITES | SQUAD | no summons left after this one: ×3 Count | R |
-| ELEMENTAL_CONVERGENCE | SQUAD | all 6 elements scored this battle: ×3 Count | R |
+| CROWN_OF_THE_LICH | SQUAD | Ritual, Quartet or Quintet: ×2 Bulk | R |
+| LAST_RITES | SQUAD | no summons left after this one: ×3 Bulk | R |
+| ELEMENTAL_CONVERGENCE | SQUAD | all 6 elements scored this battle: ×3 Bulk | R |
 | BLOOD_MOON | RESOLVE | 3+ squads: ×1.5 damage | R |
 | BLACK_GRIMOIRE | RESOLVE | ×(1 + 0.25 per boss defeated) damage | R |
 
@@ -326,7 +327,7 @@ strongest single upgrade: more dice = more choices every roll.
 | HERMIT_BREW | none | double your money (max +$20) |
 
 ### 6.7 Gems (8)
-OPAL Rabble · GARNET Duo Pact · AMBER Trio · PRISM Rainbow · MOONSTONE Full Moon · OBSIDIAN Ritual
+OPAL Fumble · GARNET Duo Pact · AMBER Trio · PRISM Rainbow · MOONSTONE Full Moon · OBSIDIAN Ritual
 · EMERALD Quartet · BLOODSTONE Quintet — +1 level each.
 
 ### 6.8 Gear (13) — one offered per Night, $10 *(tunable)*
@@ -375,10 +376,10 @@ slots, 2 potion / gem slots, sell = floor(price / 2) (potion / gem $1).
 
 ## 7. Crypt Market (Balatro shop)
 
-| Row | Count | Restock |
+| Row | Bulk | Restock |
 |---|---|---|
-| Cards | 2 (+ gear) | weights Trinket 20, Potion 4, Gem 4, Die 2; rerolled by REROLL |
-| Coffers | 2 | per visit; kind weights Potion 4, Gem 4, Trinket 1.2, Bone 4; size Normal 4, Jumbo 2, Mega 0.5; the first visit of a run guarantees a Trinket coffer |
+| Cards | 2 (+ gear) | weights Trinket 20, Potion 4, Gem 4, Die 2; rerolled by REROLL. Dice enter the pool after the Night 2 boss |
+| Coffers | 2 | available after the Night 2 boss; kind weights Potion 4, Gem 4, Trinket 1.2, Bone 4; size Normal 4, Jumbo 2, Mega 0.5; the first eligible visit guarantees a Trinket coffer |
 | Gear | 1 | per Night |
 
 - Trinket rarity Common 70 / Uncommon 25 / Rare 5; owned or on-shelf trinkets are excluded.
@@ -441,7 +442,7 @@ Coffer, Spoils, Confirm, How to Play.
 
 ### 10.1 RNG streams
 `ROLL` (faces, Loaded Bone), `LUCK` (lucky / glass), `DICE` (new dice), `SHOP`, `ENEMY`,
-`BOSS`. Seed per stream = `hash(seed + ":" + name)`; states saved.
+`BOSS`, `RAINBOW` (committed Rainbow appearances). Seed per stream = `hash(seed + ":" + name)`; states saved.
 
 ---
 
@@ -450,9 +451,9 @@ Coffer, Spoils, Confirm, How to Play.
 | Beat | Time | What plays |
 |---|---|---|
 | Roll | 0.35–0.9 s per die, random, last die slowest | dice tumble in the tray and land one by one with a bounce and a click |
-| Combo | 0.3 s + 0.14 s per scoring die | combo banner slams; the summoned dice stay raised (scoring: lit ring, unscored: dimmed); the scoring dice shake left→right; the group's base soldiers pop onto the field at base Power × Count |
-| Die / rune / held | 0.26 s each | the die punches (×1.4 → 1) and shakes, its number pops on the die, Power / Count punch and tick; +Count adds soldiers, ×Count clone-bursts the group |
-| Trinket | 0.32 s each | the trinket whose turn it is wobbles; each die it fires on shakes and pops its number; Power / Count punch |
+| Combo | 0.3 s + 0.14 s per scoring die | combo banner slams; the summoned dice stay raised (scoring: lit ring, unscored: dimmed); the scoring dice shake left→right; the group's base soldiers pop onto the field at base Power × Bulk |
+| Die / rune / held | 0.26 s each | the die punches (×1.4 → 1) and shakes, its number pops on the die, Power / Bulk punch and tick; +Bulk adds soldiers, ×Bulk clone-bursts the group |
+| Trinket | 0.32 s each | the trinket whose turn it is wobbles; each die it fires on shakes and pops its number; Power / Bulk punch |
 | Strength | 0.35 s | "P × C = strength" slam; the army total ticks up |
 | Resolve trinkets | 0.3 s each | trinket shakes, army total × |
 | Charge | 0.6 s per squad | the squad flies into the hunter: impact flash, shake, HP drains by that squad's share |
@@ -460,7 +461,7 @@ Coffer, Spoils, Confirm, How to Play.
 
 Chain speed-up (Balatro feel): within each stage of a summon — the combo's dice shakes, the dice stage (points, runes, held runes), the trinket stage — every step is 5 % shorter than the one before (× 0.95ⁿ), never below half its base time, so a long chain plays at most twice as fast (≈ 10–14 steps in). A summon has no further cap; the resolve is compressed to ≤ 5 s at ×1. Visible soldiers
 per horde squad: `c` up to 12, then `12 + floor(6 log2(c / 12))`, cap 40; tiers by total
-(≤ 60 full sprites, ≤ 240 minis, else LEGION banners). Single units: one body and a Count badge (D-P02). Hunter rank is signalled by title colour (D-P03).
+(≤ 60 full sprites, ≤ 240 minis, else LEGION banners). Single units: one outlined body scaled by Bulk (D-P05). Hunter rank is signalled by title colour (D-P03).
 
 ---
 

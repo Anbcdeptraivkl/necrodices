@@ -88,7 +88,7 @@ All opaque pixels in final art must come from this list (exceptions: §4.3 mask 
 | M1 | `#93a3ae` | Metal mid |
 | M2 | `#dfe8ec` | Metal light |
 | R0 | `#8c1c34` | Red dark |
-| R1 | `#e0344a` | Red — **Count** colour, HP, danger |
+| R1 | `#e0344a` | Red — **Bulk** colour, HP, danger |
 | G0 | `#c98a17` | Gold dark |
 | G1 | `#ffe066` | Gold — money, selection |
 | S0 | `#a8643c` | Skin dark (enemies) |
@@ -101,7 +101,7 @@ Semantic mapping:
 |---|---|
 | Element ramps | BONE `B0-B2`, FIRE `F0-F2`, ICE `I0-I2`, LEAF `L0-L2`, VOLT `V0-V2`, METAL `M0-M2` |
 | Power box / numbers | `I1` fill, `I0` shadow, `N7` text |
-| Count box / numbers | `R1` fill, `R0` shadow, `N7` text |
+| Bulk box / numbers | `R1` fill, `R0` shadow, `N7` text |
 | Money | `G1` / `G0` |
 | Rarity stripe | Common `I1`, Uncommon `L1`, Rare `R1` |
 | Group bind colours (cycle) | 1 `I2`, 2 `L2`, 3 `F2`, 4 `N7` (`G1` is the selection ring only, D-R06) |
@@ -159,6 +159,8 @@ The crowd mini of an element is the brief for its Tier 1 unit: the unit is the m
 | SHIELD_SKELETON | Skeleton peeking over an iron tower shield | Bone 60 / Metal 30 |
 | STEAM_SLIME | Slime, left half orange / right half icy blue, steam puff on top | Fire 50 / Ice 50 |
 | JACK_O_LANTERN | Big **lit** carved pumpkin head (fire inside), vine body, menacing grin — must not read as Pumpkinling | Fire 60 / Leaf 30 |
+| CINDER_MANTICORE | Cinder Manticore, burning mane and iron tail | Fire / Bone / Metal |
+| BRIAR_MIMIC | Briar Mimic, leafy chest and frost-lit teeth | Leaf / Ice / Metal |
 | BOG_WITCH | Hunched witch with mossy hat and frosted staff | Ice 60 / Leaf 30 |
 | STORM_BANSHEE | Wailing spirit, ice-blue body, hair streaming as lightning | Ice 60 / Volt 30 |
 | TESLA_SPIDER | "Scarab": Egyptian scarab from above, with paired legs, a seam down the closed wing cases and a golden solar disc (D-A23) | Metal, Volt legs and a gold disc |
@@ -173,7 +175,12 @@ The crowd mini of an element is the brief for its Tier 1 unit: the unit is the m
 | MANDRAKE_BRUTE | Hulking root creature, leaf crown, `S0` roots (elite) | Leaf |
 | THUNDER_GHOUL | Hunched ghoul crackling with sparks (elite) | Volt |
 | GARGOYLE | Stone / iron gargoyle with folded wings (elite) | Metal |
-| PHANTOM_PARADE | "Rainbow Hydra": three serpents coiled on the ground, full 16×16 like the Elites; one part per serpent with its own `N0` ring | `I1` / `F1` / `L1` serpents, `B2` belly stripes and horns, `V1` eyes (6 colours, 5 elements) |
+| RAINBOW_BONE | Rainbow Mammoth, a skeletal mammoth with exposed ribs and swept tusks | Bone |
+| RAINBOW_FIRE | Rainbow Hydra, three serpents coiled on the ground | Original designer sprite |
+| PHANTOM_PARADE | Rainbow King Dragon, three crowned heads and spread wings | Volt with Ice and red wing accents |
+| RAINBOW_ICE | Rainbow Yeti, broad icy shoulders and long arms | Ice |
+| RAINBOW_LEAF | Rainbow Druid, a centaur with a grass mane | Leaf and Bone |
+| RAINBOW_METAL | Rainbow Iron Boar, low snout, bristled armour and tusks | Metal with Bone tusks |
 
 ### 4.2b Legends — 32×32 (Quintet)
 - Sheet `64×32`, 2 frames (idle + breathing squash), lowest opaque row `y = 31`, max 12 colours,
@@ -377,7 +384,7 @@ y  28 ├──────────────┼────────�
       │ ARMY 210/1.2K│                                      │  73 × 2 = 146      │
       │●1 ●2 ●0 …    │           BATTLEFIELD (army)         ├────────────────────┤
       │[P1][P2]      │      squads in centred columns       │ GROUPS             │
-      │ INFO PANEL   │                                      │ [icon Rabble   64] │
+      │ INFO PANEL   │                                      │ [icon Fumble   64] │
       │              │   [d][d][d][d][d][d][d][d]           │ hint               │
       │              │                                      │ [REROLL][ROLL/SUMMON]│
 y 270 └──────────────┴──────────────────────────────────────┴────────────────────┘
@@ -387,12 +394,12 @@ y 270 └──────────────┴────────�
 |---|---|---|
 | Top bar | 0, 0, 480, 24 | As v1: label, trinket bar (drag to reorder), money, Codex + Settings |
 | Rule panel | 4, 28, 120, auto | Role (muted), one line per rule (`F2`; "No special rule" muted), "Bounty $n" (`G1`) on its own line |
-| Score panel | 4, 72, 120, ~50 | The squad being picked / scored: Power box `I1` × Count box `R1`, `= strength`; line ARMY `a / HP` (gold while a preview, `L2` once ≥ HP). Boxes bounce when their number changes |
+| Score panel | 4, 72, 120, ~50 | The squad being picked / scored: Power box `I1` × Bulk box `R1`, `= strength`; line ARMY `a / HP` (gold while a preview, `L2` once ≥ HP). Boxes bounce when their number changes |
 | Element pips | under the score panel | Scored dice per element this battle (+ the preview) |
 | Loadout | left column, rest of the height | GEAR (owned gear icons) and DICE (one face tile per die: its rune face, else its best non-BONE face; click → Dice Inspector) |
 | Hunter | centre: name y 1, HP bar y 12 (160×7), HP text y 20; the 32×32 hunter stands **on the ground** below them (feet at stage y 80, a 24×2 `N0` shadow), never on the village roofline | HP bar shows army + preview as the `G1` segment |
 | Banner / slam | centred, just above the army (stage y ~88) | Combo banner "TRIO Lv2" (`G1`), strength slam "P × C = S", result banners |
-| Battlefield | centre, between HP text and tray | Squads in columns, centred when they do not fill it; horde squads = soldiers, single / legend = one body and its Count badge |
+| Battlefield | centre, between HP text and tray | Squads in columns, centred when they do not fill it; horde squads = soldiers, single / legend = one outlined body scaled by Bulk |
 | Dice tray | bottom of the centre column, dice 20×23, gap 8 (room for the ×1.4 scoring punch: 8 dice = 216 px) | All dice (5–8). Picked dice raised with the `G1` ring; shackled dice dimmed |
 | Counters | 356, 28 | SUMMON n / REROLL n chips |
 | Pick tray | 356, ~52, 120 | Header "CURRENT DICE" (muted, left, like "GROUPS"), the picked dice in pick order, combo + level and the preview `P × C = S` (`G1`) once a combo forms; no hint text |
@@ -476,7 +483,7 @@ constructions drawn by `tools/art/ui_kit.py`.
 
 | Construction | Shape | Used by |
 |---|---|---|
-| **Slab** (raised) | 1 px `N0` outline with **2 px chamfered corners**, one flat face tone, a 2 px glint in the top-left corner (one ramp step lighter), a darker **lip** at the bottom (2 rows; 1 row on the small Power / Count boxes) | Buttons, `panel_card`, `power_box`, `count_box`, `hp_frame` (no lip) |
+| **Slab** (raised) | 1 px `N0` outline with **2 px chamfered corners**, one flat face tone, a 2 px glint in the top-left corner (one ramp step lighter), a darker **lip** at the bottom (2 rows; 1 row on the small Power / Bulk boxes) | Buttons, `panel_card`, `power_box`, `count_box`, `hp_frame` (no lip) |
 | **Frame** | The same outline, a 1 px ring inside it that follows the chamfer, a flat floor (after the inset ring of `die_body_iron.png`) | `panel_dark`, `panel_tray`, `panel_tooltip`, `chip`, `slot_selected` |
 | **Socket** (sunken) | The same outline, a shaded row under the top edge, a lit rim row at the bottom | `slot` |
 
@@ -509,7 +516,7 @@ constructions drawn by `tools/art/ui_kit.py`.
 | `hp_fill.png` | 1×5 | tile | `R1` rows 0–3, `R0` row 4 |
 | `hp_preview.png` | 1×5 | tile | `G1` |
 | `power_box.png`, `count_box.png` | 16×14 | 4 | Slabs with a 1-row lip: `I1` / `I0` / `I2` and `R1` / `R0` / `S1` — two dice being multiplied |
-| `rarity_stripe_{common,uncommon,rare}.png` | 4×4 | tile | `I1` / `L1` / `R1` |
+| Trinket rarity stripe | card-width | drawn | Common `N6`, Uncommon `L1`, Rare `I1` |
 | `stamp_defeated.png` | 64×20 | – | `R1` stamp, pre-rotated |
 | `divider.png` | 8×1 | tile | `N3` |
 
@@ -595,7 +602,7 @@ Counters tick by interpolating displayed value over the step duration (GAME_SPEC
 |---|---|
 | Unit idle bob | ±1 px at 1.5 Hz, phase offset per sprite |
 | Summon pop | Scale 0 → 1.25 → 1.0 over 120 ms (ease-out back), spawn `puff` |
-| Clone burst (×Count) | Each visible sprite spawns copy at ±4 px random offset, both punch 1→1.25→1 in 120 ms; SFX pitch rising |
+| Clone burst (×Bulk) | Each visible sprite spawns copy at ±4 px random offset, both punch 1→1.25→1 in 120 ms; SFX pitch rising |
 | Group step highlight | Group chip and badge flash `G1` 2 frames |
 | Lunge | Sprite tweens toward enemy (ease-in, 180 ms), returns (ease-out, 220 ms); 4 waves 100 ms apart |
 | Hit flash | Enemy white via shader for 2 frames (≈ 33 ms) + 2 px shake for 150 ms |
@@ -604,9 +611,9 @@ Counters tick by interpolating displayed value over the step duration (GAME_SPEC
 | Screen shake | Max 3 px, 200 ms, disabled by setting |
 | Reduce motion | No clone burst beyond 1 per group, no shake, no flashes; tween durations ×0.5 |
 | Dice roll (v2) | Every die tumbles; each lands at its own random time 0.35–0.9 s, one die always last; a small hop and a click per landing |
-| Number pop (v2) | Each scored die / rune / trinket step pops its label (`+5 Power` `I1`, `+3 Count` `R1`) above the die or trinket: punch ×1.6 → 1, rising 10 px and fading |
+| Number pop (v2) | Each scored die / rune / trinket step pops its label (`+5 Power` `I1`, `+3 Bulk` `R1`) above the die or trinket: punch ×1.6 → 1, rising 10 px and fading |
 | Scoring dice (v2) | During a summon the summoned dice stay raised: scoring ones with the lit ring, unscored ones at 45 % alpha. The die being scored punches ×1.4 → 1 (never touching its neighbours), flashes white and shakes ±1 px; the trinket whose turn it is wobbles ±2 px. Rest look is exact again when playback ends or is skipped |
-| Burning score (D-P02) | No aura on the battlefield. While the shown group would finish the hunter (army before it + Power × Count, the army, or the projected damage ≥ HP) the Power and Count boxes burn like Balatro's chips / mult (`fx/score_fire.gdshader`). The fire rect is each box's first child: 10 rows above the box plus the box's top outline row, which the fire paints in the face colour, so box and flames share one `N0` outline. The fire is a height per column, so it is always one solid piece (no floating pixels, no holes): a rising noise field, with tongues on a 7 px grid (big and small alternate, each bobs and sways) and dips between them, so the top never becomes a flat shelf. The box's corner cut, continued upward, limits every column (corners close in one line); the tallest column is 7 rows, never cut by the rect. Colours by shape: face rim, 3-row mid layer, hot core at the roots. Nothing is drawn inside the box: the number stays clear. The score panel keeps 8 px of room above the boxes (`FireRoom`), so the tips stay clear of its top border. Colours face / mid / hot: Power `I1` / `I2` / `N7`, Count `R1` / `F1` / `F2`. Higher heat (how far the HP is passed) = taller, wilder tongues. Binary alpha, steps at 10 fps; reduce motion freezes it. Review: `tools\screenshot.cmd blaze <out> 480x270 --frames=40 --heat=<0..1>` records frame-exact shots |
+| Burning score (D-P02, D-P06) | The Power and Bulk boxes catch fire when the displayed group would finish the hunter. Each fire strip overlaps its box top row and continues the corner cut. Three heat levels use baked 10 fps frames and transparent silhouettes. Reduce Motion freezes playback. Review with `tools\screenshot.cmd blaze <out> 480x270 --frames=40 --heat=<0..1>` |
 | Charge (v2) | One squad at a time flies at the hunter (3 waves), impact flash + shake, the HP bar drains by that squad's share, `-damage` pops just above the hunter's canvas (never over its face) |
 | Result (v2) | Win: dissolve, `$` burst, banner "THE HUNTER FALLS!"; loss: the hunter laughs (fast idle), the army drifts and fades, banner "THE HUNTERS PREVAIL" |
 
@@ -627,7 +634,7 @@ VFX sprites (`vfx/`):
 
 ## 11. Asset manifest
 
-| Category | Path pattern | Size (sheet) | Frames | Count |
+| Category | Path pattern | Size (sheet) | Frames | Bulk |
 |---|---|---|---|---|
 | Units | `assets/sprites/units/<unit_id>.png` (WISP → `wisp_mask.png`) | 32×16 | 2 | 26 |
 | Legends | `assets/sprites/units/<unit_id>.png` | 64×32 | 2 | 6 |

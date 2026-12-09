@@ -1,4 +1,9 @@
 {
+  "upgrade_gem_level": "%s  Lv%d → Lv%d",
+  "upgrade_gem_stats": "+%s Power   +%s Bulk",
+  "upgrade_rune_one": "Imbued 1 face",
+  "upgrade_rune_many": "Imbued %d faces",
+  "msg_stock_unlock": "Dice and Coffers unlock\non Night %d.",
   "btn_buy": "BUY",
   "btn_buy_use": "BUY & USE",
   "btn_buy_use_short": "BUY&USE",

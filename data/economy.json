@@ -18,6 +18,7 @@
   "interest_cap": 5,
   "relic_slots": 5,
   "consumable_slots": 2,
+  "shop_stock_unlock_night": 3,
   "shop_card_slots": 2,
   "shop_coffer_slots": 2,
   "shop_reroll_base": 5,

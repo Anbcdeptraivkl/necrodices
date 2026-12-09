@@ -119,8 +119,12 @@ def check_combos(d, unit_ids: set) -> None:
         if not all(isinstance(r.get(k), (int, float)) and r[k] > 0 for k in ("base_p", "base_c", "lvl_p", "lvl_c")):
             err(f"combo {r.get('id')}: base / level numbers must be > 0")
     rituals = d.get("rituals", [])
-    if len(rituals) != 4:
-        err("combos: 4 rituals")
+    if len(rituals) != 6:
+        err("combos: 6 rituals")
+    if {r.get("core") for r in rituals} != set(ELEMENTS):
+        err("combos: one Ritual core per element")
+    if len({frozenset(r["elements"]) for r in rituals}) != len(rituals):
+        err("combos: Ritual element sets must be distinct")
     for r in rituals:
         els = r.get("elements", [])
         if r.get("unit") not in unit_ids or len(set(els)) != 3 or r.get("core") not in els:

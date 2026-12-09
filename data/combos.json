@@ -102,6 +102,24 @@
         "METAL"
       ],
       "core": "METAL"
+    },
+    {
+      "unit": "CINDER_MANTICORE",
+      "elements": [
+        "BONE",
+        "FIRE",
+        "METAL"
+      ],
+      "core": "FIRE"
+    },
+    {
+      "unit": "BRIAR_MIMIC",
+      "elements": [
+        "ICE",
+        "LEAF",
+        "METAL"
+      ],
+      "core": "LEAF"
     }
   ]
 }

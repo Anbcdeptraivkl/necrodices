@@ -19,7 +19,7 @@ var ring := Color(0, 0, 0, 0):
 		ring = v
 		queue_redraw()
 @onready var _price: Label = %Price
-@onready var _stripe: TextureRect = %Stripe
+@onready var _stripe: ColorRect = %Stripe
 @onready var _icon: TextureRect = %Icon
 @onready var _faces: GridContainer = %Faces
 @onready var _buy: Button = %Buy
@@ -61,7 +61,7 @@ func show_item(db: ContentDb, item: Dictionary, can_buy: bool, can_use: bool, bu
 func _show_art(db: ContentDb, item: Dictionary, kind: String, id: String) -> Callable:
 	match kind:
 		ShopState.KIND_RELIC:
-			_stripe.texture = Art.ui("rarity_stripe_" + (db.relics[id]["rarity"] as String).to_lower())
+			_stripe.color = Art.rarity_colour(db.relics[id]["rarity"])
 			_icon.texture = Art.relic(id)
 			return func() -> Dictionary: return InfoText.relic_offer(db, id)
 		ShopState.KIND_DIE:
@@ -87,7 +87,7 @@ func _show_faces(die: Die) -> void:
 	for c in _faces.get_children():
 		_faces.remove_child(c)
 		c.queue_free()
-	for f in die.faces.size():
+	for f in die.faces_by_points():
 		var tile := FaceTile.new()
 		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tile.show_face(die.faces[f], -1, f)

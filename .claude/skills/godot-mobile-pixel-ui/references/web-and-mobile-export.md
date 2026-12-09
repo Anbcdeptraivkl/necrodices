@@ -7,6 +7,8 @@ progress report. Items marked *(unverified)* still need a check on the project's
 ## Godot web export
 
 - Export templates must match the exact engine version; a mismatch fails the export.
+- When exporting inside the project, keep build output out of asset scanning with `.gdignore`
+  and exclude that folder from the preset so later exports cannot absorb prior screenshots.
 - **Thread Support off** (single-threaded export, Godot 4.3+, the recommended default):
   needs no `Cross-Origin-Opener-Policy` / `Cross-Origin-Embedder-Policy` headers and no
   SharedArrayBuffer, so it runs on itch.io, Poki, CrazyGames and on macOS / iOS Safari.

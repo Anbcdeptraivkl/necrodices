@@ -139,6 +139,8 @@ func summon() -> bool:
 	if not can(Verb.SUMMON):
 		return false
 	var squad := make_squad(picked)
+	if squad.combo == "RAINBOW":
+		squad.rainbow_variant = run.rng.pick("RAINBOW", rainbow_pool(db, squad))
 	_roll_luck(squad)
 	var ctx := _ctx(squad)
 	_apply_counters(ctx, run.relics)
@@ -204,8 +206,12 @@ func pick_combo() -> Dictionary:
 
 ## Army damage so far, plus the previewed squad when the pick is legal (§5.4).
 func projected() -> ResolveResult:
+	return project_preview(preview())
+
+
+## An existing preview can feed the HUD and projection in the same refresh.
+func project_preview(p: Squad) -> ResolveResult:
 	var strengths := _strengths()
-	var p := preview()
 	if p != null:
 		strengths.append(p.result.strength)
 	return Scorer.resolve(db, strengths, run.relics, _resolve_ctx())
@@ -213,6 +219,16 @@ func projected() -> ResolveResult:
 
 func army_resolution() -> ResolveResult:
 	return Scorer.resolve(db, _strengths(), run.relics, _resolve_ctx())
+
+
+## Canonical order for a uniform, seeded draw from the five represented elements.
+static func rainbow_pool(db: ContentDb, squad: Squad) -> Array[String]:
+	var scored := squad.scored_elements()
+	var pool: Array[String] = []
+	for element: String in RulesRegistry.ELEMENTS:
+		if scored.has(element):
+			pool.append(db.rainbow_variants[element])
+	return pool
 
 
 func make_squad(idx: PackedInt32Array) -> Squad:

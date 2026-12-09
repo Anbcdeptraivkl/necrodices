@@ -282,7 +282,63 @@
       "id": "PHANTOM_PARADE",
       "kind": "PARADE",
       "elements": [],
+      "display": "single",
+      "rainbow_element": "VOLT"
+    },
+    {
+      "id": "CINDER_MANTICORE",
+      "kind": "RITUAL",
+      "elements": [
+        "BONE",
+        "FIRE",
+        "METAL"
+      ],
       "display": "single"
+    },
+    {
+      "id": "BRIAR_MIMIC",
+      "kind": "RITUAL",
+      "elements": [
+        "ICE",
+        "LEAF",
+        "METAL"
+      ],
+      "display": "single"
+    },
+    {
+      "id": "RAINBOW_BONE",
+      "kind": "PARADE",
+      "elements": [],
+      "display": "single",
+      "rainbow_element": "BONE"
+    },
+    {
+      "id": "RAINBOW_FIRE",
+      "kind": "PARADE",
+      "elements": [],
+      "display": "single",
+      "rainbow_element": "FIRE"
+    },
+    {
+      "id": "RAINBOW_ICE",
+      "kind": "PARADE",
+      "elements": [],
+      "display": "single",
+      "rainbow_element": "ICE"
+    },
+    {
+      "id": "RAINBOW_LEAF",
+      "kind": "PARADE",
+      "elements": [],
+      "display": "single",
+      "rainbow_element": "LEAF"
+    },
+    {
+      "id": "RAINBOW_METAL",
+      "kind": "PARADE",
+      "elements": [],
+      "display": "single",
+      "rainbow_element": "METAL"
     }
   ]
 }

@@ -24,13 +24,15 @@ var _time := 0.0
 var _laughing := false
 var _popups: Array[Label] = []
 var _next_popup := 0
+var _targets: Array[Control] = []
+var _target_squads: Array[Squad] = []
 @onready var _enemy: TextureRect = %Enemy
 @onready var _name: Label = %EnemyName
 @onready var _hp_bar: HpBar = %HpBar
 @onready var _hp_label: Label = %HpLabel
 @onready var _field: Control = %Battlefield
 @onready var _horde: HordeRenderer = %Horde
-@onready var _slam: Label = %Slam
+@onready var _slam: RichTextLabel = %Slam
 @onready var _banner: Label = %Banner
 @onready var _mat: ShaderMaterial = _enemy.material
 
@@ -81,11 +83,31 @@ func show_army(squads: Array[Squad]) -> void:
 	if squads.size() != _horde.groups.size():
 		_horde.clear_army()
 		for s in squads:
-			_horde.add_group(s.unit_id, s.unit_elements, s.result.count)
+			_horde.add_group(s.appearance(), s.unit_elements, s.result.count)
 	for gi in squads.size():
 		if not is_equal_approx(float(_horde.groups[gi]["count"]), squads[gi].result.count):
 			_horde.set_count(gi, squads[gi].result.count)
-	_horde.set_highlight(-1, false)
+	if _target_squads != squads:
+		_target_squads.assign(squads)
+		for target in _targets:
+			target.queue_free()
+		_targets.clear()
+		for squad in squads:
+			var target := Control.new()
+			target.mouse_filter = Control.MOUSE_FILTER_PASS
+			InfoPanel.attach(target, func() -> Dictionary: return InfoText.squad(db, squad))
+			_field.add_child(target)
+			_targets.append(target)
+	_fit_targets()
+	for target in _targets:
+		target.show()
+
+
+func _fit_targets() -> void:
+	for i in _targets.size():
+		var rect := _horde.group_rect(i)
+		_targets[i].position = rect.position
+		_targets[i].size = rect.size
 
 
 ## Final look after a skip: army, HP, outcome; no transient left over.
@@ -107,6 +129,8 @@ func snap(squads: Array[Squad], damage: float, done: bool, win: bool) -> void:
 	_mat.set_shader_parameter(&"flash", 0.0)
 	position = position.round()
 	if done:
+		for target in _targets:
+			target.hide()
 		var left := maxf(0.0, _hp - damage)
 		_hp_bar.shown_hp = left
 		_hp_bar.projected = 0.0
@@ -121,6 +145,7 @@ func snap(squads: Array[Squad], damage: float, done: bool, win: bool) -> void:
 func _fit_field() -> void:
 	_horde.area = _field.size
 	_horde.relayout()
+	_fit_targets()
 
 
 func _process(delta: float) -> void:
@@ -149,13 +174,14 @@ func roll(t: Tween, indices: PackedInt32Array, lands: Array[float]) -> void:
 
 
 func show_combo(t: Tween, gi: int, squad: Squad, step: TraceStep, dur: float) -> void:
+	for target in _targets:
+		target.hide()
 	_slam.visible = false
 	_show_banner(db.text("banner_combo") % [db.combos[squad.combo]["name"], _level_of(step)], true)
 	_punch_label(t, _banner)
 	score_panel.show_squad(0.0, 0.0)
 	score_panel.tween_squad(t, step.p_after, step.c_after, dur)
-	var appeared := _horde.add_group(squad.unit_id, squad.unit_elements, step.c_after)
-	_horde.set_highlight(gi, true)
+	var appeared := _horde.add_group(squad.appearance(), squad.unit_elements, step.c_after)
 	_pop(t, appeared)
 	# The summoned dice stay raised; the scoring ones light up and shake left to right.
 	for k in squad.dice.size():
@@ -170,12 +196,16 @@ func show_combo(t: Tween, gi: int, squad: Squad, step: TraceStep, dur: float) ->
 		if i < dice.size():
 			dice[i].shake(t, shakes[n] * fit, minf(0.16, dur * 0.5), not reduce_motion)
 			t.tween_callback(Audio.play_tick.bind(n)).set_delay(shakes[n] * fit)
-	Audio.play("summon")
+	Audio.play("special_summon" if _special_kind(squad.unit_id) else "summon")
 
 
 func show_step(t: Tween, gi: int, step: TraceStep, dur: float, n: int) -> void:
 	var at := _anchor_for(step)
-	var colour := Art.colour("I1") if step.op.ends_with("_p") else Art.colour("R1")
+	var colour := Art.colour("G1")
+	if step.op.ends_with("_p"):
+		colour = Art.colour("I2")
+	elif step.op.ends_with("_c"):
+		colour = Art.colour("R1").lerp(Art.colour("N7"), 0.35)
 	if step.kind == TraceStep.Kind.BOSS:
 		colour = Art.colour("M1")
 	_popup(t, step.label, at, colour, dur)
@@ -196,18 +226,15 @@ func show_step(t: Tween, gi: int, step: TraceStep, dur: float, n: int) -> void:
 
 func show_strength(t: Tween, gi: int, squad: Squad, army_before: float, army_after: float, dur: float) -> void:
 	var r := squad.result
-	_slam.text = "%s × %s = %s" % [Settings.fmt(r.power), Settings.fmt(r.count), Settings.fmt(r.strength)]
+	_slam.text = "[center]" + InfoText.formula(r.power, r.count, r.strength) + "[/center]"
 	_slam.visible = true
 	_banner.visible = false
 	var rest := _slam.position
 	t.tween_property(_slam, "position", rest, dur * 0.6).from(rest - Vector2(0, 8)) \
 		.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	score_panel.tween_army(t, army_before, army_after, dur)
-	t.tween_callback(func() -> void:
-		_horde.set_highlight(-1, false)
-		squad_scored.emit(gi)).set_delay(dur * 0.5)
+	t.tween_callback(squad_scored.emit.bind(gi)).set_delay(dur * 0.5)
 	Audio.play("slam")
-	_shake(t, 2)
 
 
 func show_commit(t: Tween, squad: Squad, dur: float) -> void:
@@ -229,10 +256,11 @@ func show_resolve_step(t: Tween, step: TraceStep, dur: float) -> void:
 
 
 func charge(t: Tween, gi: int, share: float, hp_before: float, hp_after: float, dur: float) -> void:
+	for target in _targets:
+		target.hide()
 	_slam.visible = false
 	_banner.visible = false
 	var sprites := _horde.group_sprites(gi)
-	_horde.set_lunging(true)
 	# The hunter in battlefield coordinates (the horde draws there).
 	var target := (_enemy.position + Vector2(8, 8) - _field.position).round()
 	var wave_gap := minf(0.06, dur * 0.1)
@@ -247,7 +275,7 @@ func charge(t: Tween, gi: int, share: float, hp_before: float, hp_after: float, 
 		t.tween_property(s, "position", rest, dur * 0.35).set_delay(delay + dur * 0.35).set_ease(Tween.EASE_OUT)
 	t.tween_callback(func() -> void:
 		_hurt = true
-		Audio.play("hit")).set_delay(hit_time)
+		Audio.play("special_hit" if _special_kind(_horde.groups[gi]["unit"]) else "hit")).set_delay(hit_time)
 	t.tween_method(func(v: float) -> void: _mat.set_shader_parameter(&"flash", v), 1.0, 0.0, dur * 0.25) \
 		.set_delay(hit_time)
 	_popup(t, "-" + Settings.fmt(share), _enemy_head_anchor(), Art.colour("R1"), dur, hit_time)
@@ -256,7 +284,6 @@ func charge(t: Tween, gi: int, share: float, hp_before: float, hp_after: float, 
 	t.tween_property(_hp_bar, "projected", 0.0, 0.01)
 	_shake(t, 3, hit_time)
 	t.tween_callback(func() -> void:
-		_horde.set_lunging(false)
 		_hurt = false).set_delay(dur)
 
 
@@ -281,6 +308,10 @@ func show_result(t: Tween, win: bool, dur: float) -> void:
 
 
 # --- helpers ----------------------------------------------------------------------------
+
+func _special_kind(unit: String) -> bool:
+	return db.units[unit]["display"] != "horde"
+
 
 func _level_of(step: TraceStep) -> int:
 	# The COMBO step label is "<name> Lv<n> ..."; the level is read from the trace, not the run.
@@ -343,6 +374,7 @@ func _popup(t: Tween, text: String, at: Vector2, colour: Color, dur: float, dela
 	_next_popup = (_next_popup + 1) % _popups.size()
 	l.text = text
 	l.label_settings.font_color = colour
+	l.label_settings.font_size = 12
 	l.reset_size()
 	var start := (at - Vector2(l.size.x / 2.0, 0)).round()
 	l.position = start
@@ -390,7 +422,7 @@ func _pop(t: Tween, sprites: Array[Sprite2D]) -> void:
 		return
 	var tw := t if t != null else create_tween().set_parallel(true)
 	for s in sprites.slice(0, 80):
-		tw.tween_property(s, "scale", Vector2.ONE, POP_TIME).from(Vector2(0.25, 0.25)) \
+		tw.tween_property(s, "scale", s.scale, POP_TIME).from(s.scale * 0.25) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 

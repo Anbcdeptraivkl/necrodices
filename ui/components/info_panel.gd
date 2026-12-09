@@ -19,7 +19,7 @@ var _grace := 0.0
 @onready var _icon: TextureRect = %Icon
 @onready var _title: Label = %Title
 @onready var _kind: Label = %Kind
-@onready var _body: Label = %Body
+@onready var _body: RichTextLabel = %Body
 @onready var _action: Button = %Action
 @onready var _action2: Button = %Action2
 
@@ -98,4 +98,6 @@ func _show(info: Dictionary) -> void:
 	_icon.texture = info.get("icon")
 	_title.text = info.get("title", "")
 	_kind.text = info.get("kind", "")
-	_body.text = info.get("body", "")
+	_kind.visible = _kind.text != ""
+	_kind.add_theme_color_override(&"font_color", info.get("kind_colour", Art.colour("N6")))
+	_body.text = InfoText.stat_markup(info.get("body", ""))

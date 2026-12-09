@@ -29,6 +29,12 @@ UNITS: dict[str, list[str]] = {
     "BONE_DRAGON": ["BONE"], "EMBER_COLOSSUS": ["FIRE"], "FROST_WYRM": ["ICE"], "ELDER_HOLLOW": ["LEAF"],
     "STORM_TITAN": ["VOLT"], "IRON_JUGGERNAUT": ["METAL"],
     "PHANTOM_PARADE": [],
+    "RAINBOW_BONE": [],
+    "RAINBOW_FIRE": [],
+    "RAINBOW_ICE": [],
+    "RAINBOW_LEAF": [],
+    "RAINBOW_METAL": [],
+    "CINDER_MANTICORE": ["BONE", "FIRE", "METAL"], "BRIAR_MIMIC": ["ICE", "LEAF", "METAL"],
 }
 # Quintet legends: 32x32 sheets (category "legend", feet on row 31).
 LEGEND_UNITS = frozenset({"BONE_DRAGON", "EMBER_COLOSSUS", "FROST_WYRM", "ELDER_HOLLOW", "STORM_TITAN",
@@ -53,7 +59,13 @@ UNIT_ART: dict[str, tuple[str, str | None]] = {
     "MANDRAKE_BRUTE": ("LEAF", "S0"), "THUNDER_GHOUL": ("VOLT", "N4"), "GARGOYLE": ("METAL", "N3"),
     "BONE_DRAGON": ("BONE", "R1"), "EMBER_COLOSSUS": ("FIRE", "N1"), "FROST_WYRM": ("ICE", "N7"),
     "ELDER_HOLLOW": ("LEAF", "B0"), "STORM_TITAN": ("VOLT", "I1"), "IRON_JUGGERNAUT": ("METAL", "R1"),
-    "PHANTOM_PARADE": ("N6", "G1"),
+    "PHANTOM_PARADE": ("VOLT", "I1"),
+    "RAINBOW_BONE": ("BONE", "VOLT"),
+    "RAINBOW_FIRE": ("FIRE", "VOLT"),
+    "RAINBOW_ICE": ("ICE", "VOLT"),
+    "RAINBOW_LEAF": ("LEAF", "FIRE"),
+    "RAINBOW_METAL": ("METAL", "B2"),
+    "CINDER_MANTICORE": ("FIRE", "B2"), "BRIAR_MIMIC": ("LEAF", "ICE"),
 }
 
 # --- GAME_SPEC §6.4 trinkets (code name: relics) -------------------------------------------------
@@ -136,6 +148,7 @@ VFX = [  # (name, sheet w, h, frame_w)
     ("spark", 4, 4, 4), ("puff", 32, 8, 8), ("slash", 48, 16, 16), ("coin", 24, 6, 6),
     ("soul", 12, 6, 6), ("impact_ring", 48, 16, 16), ("aura", 160, 40, 40),
     ("flame", 128, 32, 32),
+    ("score_power", 1152, 11, 48), ("score_bulk", 1152, 11, 48),
 ]
 
 

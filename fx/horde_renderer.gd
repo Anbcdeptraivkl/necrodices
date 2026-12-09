@@ -3,21 +3,19 @@ extends Node2D
 ## Draws the army on the battlefield (GAME_SPEC §11): one column per squad, left → right.
 ## Horde squads show their Count as soldiers (linear to 12, log beyond, cap 40); render tiers
 ## by total visible (≤60 full 16×16 sprites, ≤240 8×8 minis, else 240 minis + LEGION banners).
-## Single units (Elite / Ritual / Parade) and 32×32 legends show one body; their Count is the
-## badge (no aura, D-P02). Jitter is seeded by squad index (never the game RNG); idle bob ±1 px
-## at 1.5 Hz.
+## Special groups use one outlined body, scaled by Bulk around a fixed bottom-centre pivot.
+## Jitter is seeded by group index and affects placement only.
 ## Sprite pools are allocated once; nothing is instantiated during playback.
 ## Pure view: it shows counts it is given and never reads the model.
 
 const POOL := 260
 const FULL_LIMIT := 60
 const MINI_LIMIT := 240
-const BOB_HZ := 1.5
 const IDLE_FPS := 3.0
 
 var db: ContentDb
 var area := Vector2(224, 140)
-## Per squad: {unit, elements, count (true), display, visible, highlight}
+## Per squad: {unit, elements, count (true), display, visible}
 var groups: Array[Dictionary] = []
 var reduce_motion := false
 
@@ -28,28 +26,26 @@ var _phase: PackedFloat32Array = []
 var _sprite_group: PackedInt32Array = []
 var _tier := 0                   # 0 full, 1 minis, 2 legion
 var _time := 0.0
-var _font: Font
-var _lunging := false
-var _badges: Node2D
+var _banners: Node2D
+var _outlined := {}
+var _idle_frame := PackedInt32Array()
 
 
 func _ready() -> void:
-	_font = load("res://assets/fonts/fusion_pixel/fusion_pixel_8px.otf")
 	for i in POOL:
-		_sprites.append(_new_sprite(false))
-	# Count badges draw on a child added last, above the units (z_index would
-	# also sink below the screen background).
-	_badges = Node2D.new()
-	_badges.draw.connect(_draw_badges)
-	add_child(_badges)
+		_sprites.append(_new_sprite())
+	_banners = Node2D.new()
+	_banners.draw.connect(_draw_banners)
+	add_child(_banners)
+	_idle_frame.resize(POOL)
 	_base_pos.resize(POOL)
 	_phase.resize(POOL)
 	_sprite_group.resize(POOL)
 
 
-func _new_sprite(is_centered: bool) -> Sprite2D:
+func _new_sprite() -> Sprite2D:
 	var s := Sprite2D.new()
-	s.centered = is_centered
+	s.centered = false
 	s.visible = false
 	add_child(s)
 	return s
@@ -71,7 +67,7 @@ func clear_army() -> void:
 
 func add_group(unit_id: String, elements: PackedStringArray, count: float) -> Array[Sprite2D]:
 	groups.append({"unit": unit_id, "elements": elements, "count": count, "display": db.display_of(unit_id),
-		"visible": 0, "highlight": false})
+		"visible": 0})
 	return _relayout()
 
 
@@ -85,20 +81,21 @@ func relayout() -> void:
 	_relayout()
 
 
-func set_highlight(gi: int, on: bool) -> void:
-	for g in groups:
-		g["highlight"] = false
-	if gi >= 0 and gi < groups.size():
-		groups[gi]["highlight"] = on
-	_redraw_badges()
-
-
 func group_sprites(gi: int) -> Array[Sprite2D]:
 	var out: Array[Sprite2D] = []
 	if gi < _assign.size():
 		for i: int in _assign[gi]:
 			out.append(_sprites[i])
 	return out
+
+
+## One hover / tap target per group, including groups rendered with many minis.
+func group_rect(gi: int) -> Rect2:
+	var bounds := Rect2()
+	for sprite in group_sprites(gi):
+		var box := Rect2(sprite.position + sprite.offset * sprite.scale, sprite.texture.get_size() * sprite.scale)
+		bounds = bounds.merge(box) if bounds.has_area() else box
+	return bounds
 
 
 func all_sprites() -> Array[Sprite2D]:
@@ -114,12 +111,7 @@ func rest_position(s: Sprite2D) -> Vector2:
 	return _base_pos[_sprites.find(s)]
 
 
-func set_lunging(on: bool) -> void:
-	_lunging = on
-
-
 func reset_pose() -> void:
-	_lunging = false
 	for i in POOL:
 		var s := _sprites[i]
 		s.scale = Vector2.ONE
@@ -157,7 +149,7 @@ func _relayout() -> Array[Sprite2D]:
 		groups[gi]["visible"] = counts[gi]
 	for i in range(next, POOL):
 		_sprites[i].visible = false
-	_redraw_badges()
+	_banners.queue_redraw()
 	var appeared: Array[Sprite2D] = []
 	for i in next:
 		if not before.has(_sprites[i]):
@@ -178,79 +170,86 @@ func _place_horde(gi: int, n: int, col: Rect2, next: int, ids: Array[int]) -> in
 		var c := k % per_row
 		var x := col.position.x + c * cell.x + rng.randi_range(-1, 1) + (row % 2) * floorf(cell.x / 2.0)
 		var y := area.y - sprite_size - row * cell.y + rng.randi_range(-1, 1)
-		_place(next, gi, Vector2(roundf(x), roundf(maxf(12.0, y))))
+		_place(next, gi, Vector2(roundf(x + sprite_size / 2.0), roundf(maxf(12.0, y) + sprite_size)))
 		ids.append(next)
 		next += 1
 	return next
 
 
+static func special_size(bulk: float) -> float:
+	return 32.0 * minf(2.0, 1.0 + maxf(0.0, bulk) * 0.01)
+
+
 func _place_single(gi: int, col: Rect2, i: int) -> void:
-	var h := 32.0 if groups[gi]["display"] == "legend" else 16.0
-	var x := col.position.x + floorf((col.size.x - h) / 2.0)
-	_place(i, gi, Vector2(roundf(x), area.y - h - 2.0))
+	var extent := floorf(minf(special_size(groups[gi]["count"]), minf(col.size.x, area.y - 4.0)))
+	var anchor := Vector2(roundf(col.get_center().x), floorf(area.y - 2.0))
+	_place(i, gi, anchor, maxf(1.0, extent))
 
 
-func _place(i: int, gi: int, pos: Vector2) -> void:
+func _place(i: int, gi: int, anchor: Vector2, extent: float = 0.0) -> void:
 	var s := _sprites[i]
+	var outlined := extent > 0.0
 	s.texture = _texture(groups[gi], 0)
-	s.position = pos
+	var size := s.texture.get_size()
+	var rim := 1.0 if outlined else 0.0
+	s.offset = Vector2(-size.x * 0.5, -size.y + rim)
+	s.scale = Vector2.ONE * (extent / size.x) if outlined else Vector2.ONE
+	s.position = anchor
 	s.visible = true
-	_base_pos[i] = pos
+	_base_pos[i] = anchor
 	_sprite_group[i] = gi
+	_idle_frame[i] = 0
 	_phase[i] = fmod(float(i) * 0.37, 1.0)
 
 
 func _texture(g: Dictionary, f: int) -> Texture2D:
-	if _tier == 0 or g["display"] != "horde":
-		return Art.unit(g["unit"], f, g["elements"])
-	return Art.mini(db, g["unit"], f, g["elements"])
+	if g["display"] == "horde":
+		return Art.unit(g["unit"], f, g["elements"]) if _tier == 0 else Art.mini(db, g["unit"], f, g["elements"])
+	var key := "%s:%d" % [g["unit"], f]
+	if not _outlined.has(key):
+		var frame := Art.unit(g["unit"], f, g["elements"]) as AtlasTexture
+		var source := frame.atlas.get_image().get_region(Rect2i(frame.region))
+		var size := source.get_size()
+		var rim := Image.create(size.x + 2, size.y + 2, false, Image.FORMAT_RGBA8)
+		var kind: String = db.units[g["unit"]]["kind"]
+		var tint := Art.colour({"ELITE": "I1", "RITUAL": "L1", "PARADE": "N6", "LEGEND": "G1"}.get(kind, "G1"))
+		for y in size.y:
+			for x in size.x:
+				if source.get_pixel(x, y).a <= 0.0:
+					continue
+				var p := Vector2i(x + 1, y + 1)
+				for dir: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+					rim.set_pixelv(p + dir, tint)
+		rim.blit_rect_mask(source, source, Rect2i(Vector2i.ZERO, size), Vector2i.ONE)
+		_outlined[key] = ImageTexture.create_from_image(rim)
+	return _outlined[key]
 
 
-## Column rects: horde widths proportional to sqrt(visible); singles 20 px, legends 36 px;
-## the set is centred when it does not fill the field.
+## Allocate real sprite widths before spreading hordes over the remaining space.
 func _columns(counts: Array[int]) -> Array[Rect2]:
+	var widths: Array[float] = []
+	var desired := 0.0
+	var horde_weight := 0.0
+	for gi in counts.size():
+		var horde: bool = groups[gi]["display"] == "horde"
+		var width := clampf(14.0 * sqrt(maxi(1, counts[gi])), 20.0, 54.0) if horde \
+			else special_size(groups[gi]["count"]) + 2.0
+		widths.append(width)
+		desired += width
+		if horde:
+			horde_weight += width
+	var available := maxf(1.0, area.x - 4.0)
+	var extra := maxf(0.0, available - desired) if horde_weight >= 54.0 else 0.0
+	var shrink := minf(1.0, available / maxf(desired, 1.0))
+	var x := floorf((area.x - (desired + extra) * shrink) * 0.5)
 	var out: Array[Rect2] = []
-	var fixed := 0.0
-	var weight := 0.0
-	for gi in counts.size():
-		match groups[gi]["display"]:
-			"legend":
-				fixed += 36.0
-			"single":
-				fixed += 20.0
-			_:
-				weight += maxf(1.0, sqrt(counts[gi]))
-	var x := 2.0
-	var usable := maxf(0.0, area.x - 4.0 - fixed)
-	var hordes := counts.size() - _non_horde_count()
-	if hordes == 0 or weight < 4.0 * hordes:
-		usable = minf(usable, 40.0 * hordes)
-		x = floorf((area.x - usable - fixed) / 2.0)
-	for gi in counts.size():
-		var w: float
-		match groups[gi]["display"]:
-			"legend":
-				w = 36.0
-			"single":
-				w = 20.0
-			_:
-				w = maxf(13.0, floorf(usable * maxf(1.0, sqrt(counts[gi])) / maxf(1.0, weight)))
-		out.append(Rect2(x, 0, w - 2.0, area.y))
-		x += w
+	for gi in widths.size():
+		var width := widths[gi] * shrink
+		if horde_weight > 0.0 and groups[gi]["display"] == "horde":
+			width += extra * widths[gi] / horde_weight
+		out.append(Rect2(x, 0.0, maxf(1.0, width - 2.0), area.y))
+		x += width
 	return out
-
-
-func _redraw_badges() -> void:
-	if _badges != null:
-		_badges.queue_redraw()
-
-
-func _non_horde_count() -> int:
-	var n := 0
-	for g in groups:
-		if g["display"] != "horde":
-			n += 1
-	return n
 
 
 static func _scale_counts(counts: Array[int], limit: int) -> Array[int]:
@@ -264,43 +263,27 @@ static func _scale_counts(counts: Array[int], limit: int) -> Array[int]:
 
 
 func _process(delta: float) -> void:
+	if reduce_motion:
+		return
 	_time += delta
-	var bob := not reduce_motion and not _lunging
 	for i in POOL:
 		var s := _sprites[i]
 		if not s.visible:
 			continue
-		var t := _time * BOB_HZ + _phase[i]
-		var f := int(_time * IDLE_FPS + _phase[i] * 2.0) % 2
-		s.texture = _texture(groups[_sprite_group[i]], f)
-		if bob:
-			s.position.y = _base_pos[i].y + (1.0 if fmod(t, 1.0) < 0.5 else 0.0)
+		var frame := int(_time * IDLE_FPS + _phase[i] * 2.0) % 2
+		if frame != _idle_frame[i]:
+			_idle_frame[i] = frame
+			s.texture = _texture(groups[_sprite_group[i]], frame)
 
 
-func _draw_badges() -> void:
+func _draw_banners() -> void:
+	if _tier < 2:
+		return
+	var banner := Art.tex("res://assets/sprites/units/legion_banner.png")
 	for gi in groups.size():
-		var ids: Array = _assign[gi] if gi < _assign.size() else []
-		if ids.is_empty():
-			continue
-		var min_x := INF
-		var max_x := -INF
-		var min_y := INF
-		var w_sprite := 0.0
-		for i: int in ids:
-			min_x = minf(min_x, _base_pos[i].x)
-			max_x = maxf(max_x, _base_pos[i].x)
-			min_y = minf(min_y, _base_pos[i].y)
-			w_sprite = _sprites[i].texture.get_width() if _sprites[i].texture != null else 16.0
+		var ids: Array = _assign[gi]
 		var g := groups[gi]
-		var text := NumberFormat.format(g["count"])
-		var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 4
-		var cx := roundf((min_x + max_x + w_sprite) / 2.0)
-		var pos := Vector2(roundf(cx - w / 2.0), maxf(0.0, min_y - 11))
-		var bg := Art.colour("G1") if g["highlight"] else Art.colour("N0")
-		_badges.draw_rect(Rect2(pos, Vector2(w, 10)), bg)
-		_badges.draw_string(_font, pos + Vector2(2, 8), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8,
-			Art.colour("N0") if g["highlight"] else Art.colour("R1"))
-		if _tier == 2 and g["display"] == "horde":
-			var banner := Art.tex("res://assets/sprites/units/legion_banner.png")
-			_badges.draw_texture(banner, pos + Vector2(w + 1, -3))
-			_badges.draw_texture(Art.mini(db, g["unit"], 0, g["elements"]), pos + Vector2(w + 5, -1))
+		if g["display"] == "horde" and not ids.is_empty():
+			var pos := _base_pos[ids[0]] - Vector2(8, 22)
+			_banners.draw_texture(banner, pos)
+			_banners.draw_texture(Art.mini(db, g["unit"], 0, g["elements"]), pos + Vector2(4, 2))

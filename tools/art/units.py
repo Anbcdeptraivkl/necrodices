@@ -611,7 +611,7 @@ GARGOYLE = [
     "................",
 ]
 
-# Rainbow Hydra (D-A21), id PHANTOM_PARADE, after multi-headed serpent references: three snakes,
+# Rainbow Hydra (D-A21), now the Fire appearance. Three snakes,
 # each coiled on the ground in its own element colour with a BONE belly stripe up the neck and
 # VOLT eyes (ICE / FIRE / LEAF bodies: five elements, 6 colours). One part per snake.
 HYDRA_LEFT = [
@@ -770,7 +770,157 @@ MINI_WISP = [
 ]
 
 
+# Two special summons. The Manticore has a fire mane and an iron barb.
+CINDER_MANTICORE = [
+    "................",
+    "...g..g....T....",
+    "..gFggFg...TT...",
+    "..gFFFFFg..T....",
+    ".gFFcFcFFg.T....",
+    ".gFFc#cFFg.t....",
+    "..gFFcFFg..t....",
+    "...FFFFF...t....",
+    "...fFFFFFFFFt...",
+    "...fFFFFFFFFt...",
+    "...fFFFFFFFFt...",
+    "...ffffFFFFFF...",
+    "...FF..FFF.FF...",
+    "...FF..FF...FF..",
+    "...ff..ff...ff..",
+    "................",
+]
+
+# Frost-lit teeth inside a leafy chest silhouetted by two thick thorn tendrils.
+BRIAR_MIMIC = [
+    "................",
+    "......m.........",
+    "....m.mLm.......",
+    "...mLLLLLm..m...",
+    "..mLLLLLLLLmL...",
+    "..LLLLLLLLLLL...",
+    "..lLLtttttLLl...",
+    "..ttuuutuuttl...",
+    "..t#j#j#j#j#t...",
+    "..t#########t...",
+    "..ttj#j#j#jtt...",
+    "...ttttttttt....",
+    "..ltttttttttl...",
+    ".lLLl.....lLLl..",
+    "..ll.......ll...",
+    "................",
+]
+
+
+# Elemental Rainbow bodies. Keep the large shapes clear so the designer can add colour accents.
+RAINBOW_BONE = [
+    "................",
+    "......bbb.......",
+    "....bBBBBBcc....",
+    "...bBcBcBcccc...",
+    "..bcBcBcBcccB...",
+    "..BccBcBcc#cB...",
+    "..BccBcBccBcB.c.",
+    "..BccBcBcccBc.c.",
+    "..BccBcBccBBccc.",
+    "..bBcBcBBBcBcc..",
+    "..bBBBBBB.BB....",
+    "...BBcBc..Bcc...",
+    "...BcBc....bB...",
+    "...bB.b...cB....",
+    "...bB.b...cB....",
+    "................",
+]
+
+
+RAINBOW_KING_DRAGON = [
+    "................",
+    ".......w........",
+    "......vVw.......",
+    "...w..wV#...w...",
+    ".wVVw.vVw..vVVw.",
+    "...#V..V...V#...",
+    ".i..vv.V..Vv..R.",
+    ".iiI.vVVVVv.RRR.",
+    ".iIIiVwVVwVRRRR.",
+    "..iIVVVVVVVRRR..",
+    "...ivVVVwVVv....",
+    "....vVwVVVv.v...",
+    "......vVVvvv....",
+    "....wVVv.VVw....",
+    "....vVv..vv.....",
+    "................",
+]
+
+
+RAINBOW_ICE = [
+    "................",
+    "......jj........",
+    ".....jjjjj......",
+    "...IjjjjjjIj....",
+    "..jIIjIiIjIIj...",
+    "..jjIii##iIjj...",
+    ".jIIjiiIiIjjIj..",
+    ".jIIjjjIjjjIIj..",
+    ".IIjjjIjIjIijj..",
+    ".IIjIjIjjjIijj..",
+    ".ijjIjjjjjIjii..",
+    ".jji.IjjI..jij..",
+    ".iji.IjjI..iji..",
+    ".....Ij.jI......",
+    ".....ij.ji......",
+    "................",
+]
+
+
+RAINBOW_LEAF = [
+    "................",
+    "....mm..........",
+    "...mLm..........",
+    "...LmLL.........",
+    "...LLcc.L.......",
+    "...lcc.cL.......",
+    "...Lml.cL.......",
+    "...LLc.LL.......",
+    "....lbbL..Lll...",
+    "...bbBbBBBBBL...",
+    "..bBBBBBBBBbL...",
+    ".LBbBbBBbbBL....",
+    "...Bb.bB.Bb.....",
+    "...B..b...B.....",
+    "...b..b...b.....",
+    "................",
+]
+
+
+RAINBOW_METAL = [
+    "................",
+    "................",
+    "................",
+    "......u.u.......",
+    ".....uTuTTT.....",
+    "....uTTuTTTTTT..",
+    "....TTTTTTTTTTT.",
+    "...tT#TTTTTTTTT.",
+    "..tTTTTTTTTTTTt.",
+    ".uTTTuTTTTTTTTt.",
+    ".ttTcuTTTTTTtt..",
+    "..cct..tTt.tt...",
+    ".......tTt.tt...",
+    ".......tt..tt...",
+    ".......tt..tt...",
+    "................",
+]
+
+
 ASSETS = {
+    "rainbow_bone": lambda: grounded(RAINBOW_BONE),
+    "rainbow_fire": lambda: grounded_parts(HYDRA_LEFT, HYDRA_RIGHT, HYDRA_MID),
+    "rainbow_ice": lambda: grounded(RAINBOW_ICE),
+    "rainbow_leaf": lambda: grounded(RAINBOW_LEAF),
+    "rainbow_metal": lambda: grounded(RAINBOW_METAL),
+
+    "cinder_manticore": lambda: grounded(CINDER_MANTICORE),
+    "briar_mimic": lambda: grounded(BRIAR_MIMIC),
     "skeleton_warrior": lambda: grounded(SKELETON_WARRIOR),
     "fire_imp": lambda: grounded(FIRE_IMP),
     "frost_bat": lambda: floating(FROST_BAT),
@@ -796,7 +946,7 @@ ASSETS = {
     "mandrake_brute": lambda: grounded(MANDRAKE_BRUTE),
     "thunder_ghoul": lambda: grounded_parts(THUNDER_GHOUL_SPARKS, THUNDER_GHOUL, THUNDER_GHOUL_HEAD),
     "gargoyle": lambda: grounded(GARGOYLE),
-    "phantom_parade": lambda: grounded_parts(HYDRA_LEFT, HYDRA_RIGHT, HYDRA_MID),
+    "phantom_parade": lambda: grounded(RAINBOW_KING_DRAGON),
     "legion_banner": lambda: fill(LEGION_BANNER),
     "mini_bone": lambda: mini(MINI_BONE),
     "mini_fire": lambda: mini(MINI_FIRE),

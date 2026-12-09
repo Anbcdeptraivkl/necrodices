@@ -18,6 +18,7 @@ const PRESETS := {
 	"cup": {"screen": "encounter", "seed": "CAPTURE1", "relics": ["RATTLE_DRUM", "EMBER_JAR"]},
 	"encounter": {"screen": "encounter", "seed": "CAPTURE1", "relics": ["RATTLE_DRUM", "EMBER_JAR", "CROWN_OF_THE_LICH"],
 		"consumables": ["ELIXIR_FIRE", "AMBER"], "squads": 2, "pick": true, "wait": 6.0},
+	"attack_ready": {"screen": "encounter", "seed": "CAPTURE3", "squads": 1, "hp": 0.8, "wait": 5.0},
 	"rolling": {"screen": "encounter", "seed": "CAPTURE1", "roll": true, "wait": 0.45},
 	"summoning": {"screen": "encounter", "seed": "CAPTURE3", "squads": 1, "wait": 1.1,
 		"relics": ["RATTLE_DRUM", "HYBRID_VIGOR", "GRAVEDIGGER_LAMP"], "dice": 6},
@@ -33,7 +34,7 @@ const PRESETS := {
 		"relics": ["EMBER_JAR", "TRIO_TOTEM"]},
 	"charge": {"screen": "encounter", "seed": "CAPTURE5", "squads": 1, "dice": 6, "hp": 0.01, "wait": 2.75, "attack": true,
 		"relics": ["EMBER_JAR", "TRIO_TOTEM"]},
-	"shop": {"screen": "shop", "seed": "CAPTURE5", "relics": ["RATTLE_DRUM", "OVERGROWTH"], "money": 23,
+	"shop": {"screen": "shop", "night": 3, "seed": "CAPTURE5", "relics": ["RATTLE_DRUM", "OVERGROWTH"], "money": 23,
 		"consumables": ["IRON_DRAUGHT"], "dice": 7, "runes": true, "gear": ["GRAVE_BELL", "LOADED_CUP"]},
 	"shop_tip": {"screen": "shop", "seed": "CAPTURE5", "money": 23, "hover": "Gear", "wait": 0.8},
 	# Burning score (D-P02): the picked group would finish the hunter.
@@ -41,7 +42,7 @@ const PRESETS := {
 	"blaze_big": {"screen": "encounter", "seed": "CAPTURE1", "squads": 1, "pick": true, "hp": 0.04, "wait": 1.0},
 	# Pressed button (ART_SPEC §7): the slab sinks 2 px; `title_hover` shows the hovered one.
 	"title_press": {"screen": "title", "hover": "HowToPlay", "press": true, "wait": 0.5},
-	"shop_coffer": {"screen": "shop", "seed": "CAPTURE7", "money": 23, "coffer": "COFFER_POTION_JUMBO"},
+	"shop_coffer": {"screen": "shop", "night": 3, "seed": "CAPTURE7", "money": 23, "coffer": "COFFER_POTION_JUMBO"},
 	"codex": {"screen": "night_map", "seed": "CAPTURE1", "overlay": "run_info", "levels": 2},
 	"codex_units": {"screen": "night_map", "seed": "CAPTURE1", "overlay": "run_info", "page": "units"},
 	"codex_trinkets": {"screen": "night_map", "seed": "CAPTURE1", "overlay": "run_info", "page": "trinkets"},
@@ -156,16 +157,11 @@ func _capture() -> void:
 ## `--frames=N`: N shots of the burning score, one per 0.1 s step of its clock (set directly, so no
 ## step is skipped or doubled); `--heat=<0..1>` overrides its heat. Saved as <out>_000.png ...
 func _record(out: String, frames: int) -> Error:
-	var fires: Array[ShaderMaterial] = []
-	for fire_name in ["PowerFire", "CountFire"]:
-		var node := get_tree().current_scene.find_child(fire_name, true, false) as CanvasItem
-		if node != null and node.material is ShaderMaterial:
-			fires.append(node.material)
+	var panel := get_tree().current_scene.get_node_or_null("%ScorePanel") as ScorePanel
+	if panel == null:
+		return ERR_DOES_NOT_EXIST
 	for k in frames:
-		for m in fires:
-			m.set_shader_parameter(&"clock", k * 0.1 + 0.05)
-			if _args.has("heat"):
-				m.set_shader_parameter(&"heat", float(_args["heat"]))
+		panel.capture_blaze(k, float(_args.get("heat", -1.0)))
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		var path := "%s_%03d.png" % [out.trim_suffix(".png"), k]

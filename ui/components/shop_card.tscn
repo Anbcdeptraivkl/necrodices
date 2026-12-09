@@ -21,13 +21,11 @@ layout_mode = 2
 theme_type_variation = &"GoldLabel"
 horizontal_alignment = 1
 
-[node name="Stripe" type="TextureRect" parent="VBox"]
+[node name="Stripe" type="ColorRect" parent="VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 mouse_filter = 2
-expand_mode = 1
-stretch_mode = 1
 
 [node name="Art" type="CenterContainer" parent="VBox"]
 custom_minimum_size = Vector2(48, 34)

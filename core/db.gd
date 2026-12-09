@@ -31,7 +31,8 @@ var rituals: Array[Dictionary] = []
 var units := {}
 ## kind -> {element -> unit id} for T1 / ELITE / LEGEND; HYBRID -> {"BONE+FIRE" -> id}.
 var units_by_kind := {}
-var parade_unit := ""
+const PARADE_UNIT := "PHANTOM_PARADE"
+var rainbow_variants := {}
 var wisp_unit := ""
 var relics := {}
 var consumables := {}
@@ -165,7 +166,7 @@ func _index(rows: Array, what: String) -> Dictionary:
 
 func _index_units() -> void:
 	units_by_kind = {"T1": {}, "ELITE": {}, "LEGEND": {}, "HYBRID": {}}
-	parade_unit = ""
+	rainbow_variants.clear()
 	wisp_unit = ""
 	for id: String in units:
 		var row: Dictionary = units[id]
@@ -179,6 +180,10 @@ func _index_units() -> void:
 					errors.append("units: two hybrids for %s" % key)
 				units_by_kind["HYBRID"][key] = id
 			"PARADE":
-				parade_unit = id
+				var element: String = row.get("rainbow_element", "")
+				if not ELEMENTS.has(element) or rainbow_variants.has(element):
+					errors.append("units: missing or duplicate Rainbow element %s" % element)
+				else:
+					rainbow_variants[element] = id
 			"WISP":
 				wisp_unit = id
