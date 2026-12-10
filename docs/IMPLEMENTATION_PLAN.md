@@ -1,8 +1,9 @@
 # Implementation Plan — Necrodicer (NecroDices)
 
-Status **2026-11-29**. The v2 loop is playable from Night Map through Victory/Game Over. See
-[the current checkpoint](#12-november-checkpoint-2026-11-29) for the latest art, presentation and
-test evidence. Sections 1–10 describe the historical v1 plan. Section 11 records the v2 rework.
+Status **2026-12-10**. The v2 loop is playable from Night Map through Victory/Game Over, and the
+designer has played the Web build. See [the current status](#17-status-2026-12-10) for what is
+done and open per milestone. Sections 1–10 describe the historical v1 plan. Section 11 records
+the v2 rework; sections 12–16 are dated checkpoints.
 Sources: [GAME_SPEC.md](../GAME_SPEC.md) (rules, normative), [ART_SPEC.md](../ART_SPEC.md)
 (look and layout, normative), [DECISIONS.md](../DECISIONS.md) (deviations / resolved ambiguity).
 This plan says **what gets built, in which order, by which class, and how we know it works**.
@@ -454,3 +455,28 @@ Smallest playable test: Night 1-2 with the v2 rules and placeholder-quality new 
   [Natural History Museum mammoth](https://www.nhm.ac.uk/discover/were-all-mammoths-woolly.html),
   [National Archaeological Museum centaur](https://www.namuseum.gr/en/monthly_artefact/that-monstrous-host-of-double-form-man-joined-to-steed-1/),
   [Mammal Society wild boar](https://mammal.org.uk/british-mammals/wild-boar).
+
+## 17. Status (2026-12-10)
+
+Checks on `30baa3f`: `DATA OK`, `ART OK (247 files, 8 designer style exceptions)`, 73 core cases
+and 12 UI cases passed. Balance targets now follow the designer's curve (D-G19).
+
+| M | State | Evidence | Left |
+| --- | --- | --- | --- |
+| V2-M1 core | ✅ | 73 headless cases | — |
+| V2-M2 battle | ✅ | Designer Web playtest; feedback passes §14–15 | Written playtest record (below) |
+| V2-M3 market | ✅ | `ui_test` replays through Market, reroll and Continue | — |
+| V2-M4 art | ◐ | All units in `assets/`; Rainbow six silhouettes (D-A24) | Designer colour pass on Rainbow; [art batches](ART_REWORK_PLAN.md#5-batches) 6b (dice extras, glyphs) and 7b (`bg_map`, `shop_decor`) not started |
+| V2-M5 juice | ◐ | Captures; battle / boss loops, stingers, special cues | Browser frame-time; listening on the designer's setup |
+| V2-M6 balance + Web | ◐ | 1,000 runs: 98.3% Night 1 Mob, 40.3% Night 4, 2.1% win, Night 2 ends 31.9% (D-G19 ✓); Web export and Chrome smoke (§15) | itch.io draft page, iframe and fullscreen QA, browser matrix |
+
+- **Playtest record.** The feedback was fixed, but no record yet says what the run felt like:
+  the memorable moment, whether the player wanted another run, and what became routine. Fill the
+  record in the `game-design-review` skill after the next session, ideally with a player who has
+  not seen the game.
+- **Release date.** The 2026-10-30 Halloween target has passed; no new date is set. Choose one
+  before cutting art batches 6b / 7b or the Android frame-time check.
+- **Under review (not adopted).** Story through four named bosses (a lich returns for revenge and
+  finds the kingdom taken by an alien power) and a Codex that reveals entries once seen. They
+  become tasks only after a decision row in DECISIONS.md.
+- **Next.** The work before and after the itch.io release is in [RELEASE_PLAN.md](RELEASE_PLAN.md).

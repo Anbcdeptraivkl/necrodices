@@ -11,6 +11,7 @@ This file is the entry point for every AI agent working here. `CLAUDE.md` import
 | [GAME_SPEC.md](GAME_SPEC.md) | Rules, algorithms, content tables, milestones — **normative** |
 | [ART_SPEC.md](ART_SPEC.md) | Resolution, palette, sprites, UI rects, asset manifest — **normative** |
 | [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Build order, task breakdown, progress — read at the start of work, update when a task finishes |
+| [docs/RELEASE_PLAN.md](docs/RELEASE_PLAN.md) | What is left before the itch.io release and the updates after it — read with the implementation plan |
 | [DECISIONS.md](DECISIONS.md) | Every ambiguity resolved and every deviation from the specs, with the why |
 | [docs/tech.md](docs/tech.md) | Engine version, commands, folder layout, how to run / test |
 

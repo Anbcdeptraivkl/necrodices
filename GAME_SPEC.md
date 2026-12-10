@@ -365,7 +365,8 @@ Exorcist / Witch Hunter only (Bell Ringer on five dice ended most runs, D-G13).
 ### 6.12 HP curve *(tunable)*
 `HP = night_base[night] × role_mult[role]` (boss: product of rule multipliers). Balatro's blind
 bases (300 / 800 / 2,000 …) were the starting point; the bot put them far too high for three
-summons of five dice, so the tuned curve lives in `data/curve.json` (D-G13).
+summons of five dice, so the tuned curve lives in `data/curve.json` (D-G13). The designer's
+tougher curve raises Night 2–8 bases by 20% (D-G17); a saved Night keeps the HP it was rolled with.
 
 ### 6.13 Economy *(tunable)*
 `data/economy.json`: start money $4, 5 dice (max 8), pick 3–5, 3 summons, 2 rerolls, bounty
@@ -468,8 +469,11 @@ per horde squad: `c` up to 12, then `12 + floor(6 log2(c / 12))`, cap 40; tiers 
 ## 12. Balance targets (bot evidence only)
 Bot policy: roll; reroll the dice outside its best pattern while the best squad is weaker than
 a Trio; summon the strongest preview; market: best trinket, a die when affordable, gems for its
-most-used combo, gear. Targets over 1,000 seeded runs: Night 1 Mob won ≥ 95%, reach Night 4 ≥
-50%, win ≤ 15%. Human playtest decides fun.
+most-used combo, gear; dice and coffers only once the Market stocks them (Night 3, D-G18).
+Targets over 1,000 seeded runs (designer curve, D-G19): Night 1 Mob won ≥ 95%, reach Night 4
+35–50%, win ≤ 15%, and no single Night ends more than 35% of runs (no wall). The bot plays
+worse than a human who plans for the boss, so a hard curve for the bot is intended. Human
+playtest decides fun.
 
 ---
 
