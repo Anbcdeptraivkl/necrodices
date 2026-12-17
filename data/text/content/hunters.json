@@ -2,15 +2,15 @@
   "hunters": {
     "MOB_TORCH_VILLAGER": {
       "name": "Villager",
-      "lore": "Brought nothing with him but a torch. Pretty bold."
+      "lore": "Brought nothing with him but a torch."
     },
     "MOB_PITCHFORK_FARMER": {
       "name": "Farmer",
-      "lore": "Farms by day, pitch his fork by night."
+      "lore": "Farms all days and sleeps all nights."
     },
     "MOB_LANTERN_WATCHMAN": {
       "name": "Watchman",
-      "lore": "Walk around with his trusty lantern and onesie pyjama. Suspicious"
+      "lore": "Walk around with his trusty lantern and onesie pyjama. Kinda Suspicious"
     },
     "CHAMP_GUARD_CAPTAIN": {
       "name": "Guard",
@@ -22,15 +22,15 @@
     },
     "BOSS_EXORCIST": {
       "name": "The Exorcist",
-      "lore": "Splashes holy water on anything like a sprinkler."
+      "lore": "Splashes water on anything like a sprinkler."
     },
     "BOSS_WITCH_HUNTER": {
       "name": "Hunter",
-      "lore": "Confiscates your favourite trinket 'for evidence'."
+      "lore": "Confiscates your trinket 'for evidence'."
     },
     "BOSS_BELL_RINGER": {
       "name": "The Bell Bearer",
-      "lore": "Seems like one of your own kind, or maybe its just the Bell."
+      "lore": "Seems like one of your own kind, or maybe its just the Bell controlling them."
     },
     "BOSS_INQUISITOR": {
       "name": "The Inquisitor",

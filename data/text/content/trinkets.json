@@ -2,7 +2,7 @@
   "RATTLE_DRUM": {
     "name": "Rattle Drum",
     "effect": "On Summon: +3 Bulk per scoring BONE dice.",
-    "lore": "A drum made of skins and femurs. But ain't that just normal for drums?"
+    "lore": "A drum made of skins. But ain't that just normal for drums?"
   },
   "EMBER_JAR": {
     "name": "Ember Jar",

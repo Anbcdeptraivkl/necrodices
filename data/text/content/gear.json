@@ -7,17 +7,17 @@
   "DEATH_KNELL": {
     "name": "Death Bell",
     "effect": "+1 Summon every battle",
-    "lore": "Rings twice. You can guess."
+    "lore": "Rings like an alarm clock but twice as loud."
   },
   "LOADED_CUP": {
     "name": "Loaded Cup",
     "effect": "+1 Reroll every battle",
-    "lore": "There's something in its, tastes bony."
+    "lore": "There's something bony in it."
   },
   "SECOND_CUP": {
     "name": "Twin Red Grails",
     "effect": "+1 Reroll every battle",
-    "lore": "You can use these to cheat your dice rolls."
+    "lore": "You can use these to cheat."
   },
   "RELIQUARY": {
     "name": "Reliquary",
@@ -52,16 +52,16 @@
   "GRAVE_GOODS": {
     "name": "Grave Lamp",
     "effect": "Interest cap +$5",
-    "lore": "Light to find the coins the dead left behind."
+    "lore": "Light to find coins the dead left behind."
   },
   "DRAGON_HOARD": {
     "name": "Dragon Remains",
     "effect": "Interest cap +$5",
-    "lore": "The dragon is gone but the golds stayed."
+    "lore": "The dragon is gone but its stash stayed."
   },
   "POCKET_CRYPT": {
     "name": "Pocket Crypt",
     "effect": "+1 Potion / Gem slot",
-    "lore": "A tiny crypt statue, fitted inside your robe."
+    "lore": "A tiny statue of a Crypt, fitted inside your robe."
   }
 }

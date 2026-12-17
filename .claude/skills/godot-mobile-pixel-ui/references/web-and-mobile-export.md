@@ -54,6 +54,18 @@ progress report. Items marked *(unverified)* still need a check on the project's
 - HTML5 games on itch.io can only take donations; selling needs a downloadable build.
 - Try the build on a **draft (restricted) page** early: embed size, fullscreen, audio, saves.
 
+## Desktop build for sharing a playtest
+
+- A Web export cannot be opened from disk (`file://` blocks the fetch of the `.pck`): a tester
+  without a server needs the itch.io page or a desktop build.
+- Windows: install only the needed files from the official `export_templates.tpz` (check its
+  SHA512 against `SHA512-SUMS.txt`) into the version's template folder; set
+  `binary_format/embed_pck=true` for a single `.exe`, and `application/modify_resources=false`
+  when `rcedit` is not installed (otherwise the export warns or fails on the icon / version).
+  The `.exe` is unsigned: SmartScreen asks the player to confirm (More info → Run anyway).
+- Smoke the exported binary without a window: `<game>.exe --headless --quit-after 300
+  --log-file <path>`; a broken pack or script shows in the log.
+
 ## Touch input
 
 - `input_devices/pointing/emulate_mouse_from_touch` (default on) lets Controls receive touch

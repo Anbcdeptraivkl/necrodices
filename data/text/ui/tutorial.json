@@ -4,11 +4,11 @@
   "howto_heading_2": "SUMMON YOUR GROUP",
   "howto_heading_3": "ATTACK THE HUNTER",
   "howto_heading_4": "VISIT THE MARKET",
-  "howto_1": "ROLL all dice. Pick 3 to 5. Look for a combo, or select dice to REROLL and try for a better one.",
-  "howto_2": "SUMMON adds a group. Dice and trinkets build its Power and Bulk. Multiply them to get the group's strength.",
-  "howto_3": "When your Army reaches the hunter's HP, choose ATTACK. Each unused Summon pays $1 on a win. Unused Rerolls pay nothing.",
-  "howto_4": "Buy upgrades between battles. Potions change dice faces and gems level combos. Dice and coffers unlock after Night 2.",
-  "tut_first_roll": "ROLL, then pick 3 to 5 dice. Select dice to REROLL if you want a better combo. Choose SUMMON when ready.",
-  "tut_first_shop": "Trinkets trigger left to right. Drag them to change their order.",
-  "tut_first_summon": "Power × Bulk gives each group's strength. ROLL for another group or ATTACK. Win early to earn $1 per unused Summon. Unused Rerolls pay nothing."
+  "howto_1": "ROLL all dices. Then Pick 3 to 5 for a combo (or not). Select whichever dices and click REROLL if you want better ones.",
+  "howto_2": "SUMMON adds a unit group. Dice and trinkets will build up its Power and Bulk, calculated into the group's strength.",
+  "howto_3": "When your Army reaches the hunter's HP, choose ATTACK. Each unused Summon pays $1 on a win. Unused Rerolls pay nothing (by default).",
+  "howto_4": "Shop between battles. Buy trinkets, upgrades and the likes. Potions imbe dice faces with special effects while gems level up the base values of your combos.",
+  "tut_first_roll": "ROLL, then pick 3 to 5 dices to form combos and combinations. Select dices to REROLL if you want better ones. Choose SUMMON when ready.",
+  "tut_first_shop": "Trinkets trigger left to right. Drag them to reorder from the top bar.",
+  "tut_first_summon": "Power × Bulk equals the strength of the unit groups. ROLL for another group or ATTACK. Win early to earn $1 per unused Summon. Unused Rerolls pay nothing by default."
 }

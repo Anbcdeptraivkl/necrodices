@@ -1,158 +1,158 @@
 {
   "SKELETON_WARRIOR": {
     "name": "Skeleton Warrior",
-    "lore": "Chipped sword, missing ribs, unlimited enthusiasm. Rattles when nervous, which is always."
+    "lore": "Missing some ribs but can still swing a sword just fine."
   },
   "FIRE_IMP": {
     "name": "Fire Imp",
-    "lore": "Small, hot-headed and legally banned from three bakeries."
+    "lore": "Banned from multiple establishments in Hell."
   },
   "FROST_BAT": {
     "name": "Frost Bat",
-    "lore": "Hangs upside down until its feet freeze to the ceiling. Then just hangs."
+    "lore": "Hangs upside down until its feet freeze the ceilings."
   },
   "PUMPKINLING": {
     "name": "Flytrap",
-    "lore": "Eats flies. Would rather eat hunters."
+    "lore": "Eats flies and a lot of other things."
   },
   "VOLT_GHOST": {
     "name": "Static Cat",
-    "lore": "Pet it once and your hair stands up for a week."
+    "lore": "Pet it once and got your hair stand up for a week."
   },
   "HAUNTED_ARMOR": {
     "name": "Haunted Armor",
-    "lore": "Nobody home. The polish, however, is immaculate."
+    "lore": "The polishing is still immaculate even after many decades."
   },
   "FLAME_SKULL": {
     "name": "Flame Skull",
-    "lore": "A skull that kept its fiery personality and nothing else."
+    "lore": "A skull from someone who has a fiery personality."
   },
   "SCARECROW": {
     "name": "Scarecrow",
-    "lore": "Scares crows, villagers and the occasional mirror."
+    "lore": "Scares crows."
   },
   "SHIELD_SKELETON": {
     "name": "Shield Skeleton",
-    "lore": "Its whole strategy is the shield. It has also lost the sword."
+    "lore": "Their whole body kind of just fused with the shield now."
   },
   "STEAM_SLIME": {
     "name": "Steam Slime",
-    "lore": "Half lava, half ice, all sauna."
+    "lore": "Half lava, half ice."
   },
   "JACK_O_LANTERN": {
     "name": "Jack-o'-Lantern",
-    "lore": "The pumpkinling who got carved and took it personally."
+    "lore": "Once upon a Halloween got carved and took it personally."
   },
   "BOG_WITCH": {
     "name": "Bog Witch",
-    "lore": "Brews soup from frogs, moss and the last hunter who asked for a recipe."
+    "lore": "Brews soup from frogs, mosses and her last unlucky visitor."
   },
   "STORM_BANSHEE": {
     "name": "Storm Banshee",
-    "lore": "Her wail comes with thunder, frost and an unpaid electricity bill."
+    "lore": "Her wail comes with thunder and frost special effects."
   },
   "TESLA_SPIDER": {
     "name": "Scarab",
-    "lore": "Rolls a sun no bigger than a coin. Still calls it a day's work."
+    "lore": "No bigger than a coin. Very shiny though."
   },
   "WISP": {
     "name": "Ectoplasm Blob",
-    "lore": "Whatever was left over. Wobbles in the colour of your bad roll."
+    "lore": "Whatever was left over from a mix of fleshes and muds."
   },
   "HEADLESS_HORSEMAN": {
     "name": "Headless Horseman",
-    "lore": "Lost his head, kept the horse, found a pumpkin. Fair trade."
+    "lore": "Lost his head on Halloween, easily found a pumpkin as replacement."
   },
   "STITCHED_GOLEM": {
     "name": "Stitched Golem",
-    "lore": "Assembled from spare parts and powered by a very confused thundercloud."
+    "lore": "Assembled from spare parts and powered by thunderclouds."
   },
   "WITCH_QUEEN": {
     "name": "Witch Queen",
-    "lore": "Rules a court of crows. The crows did not vote."
+    "lore": "Rule her country with an icy fist."
   },
   "CLOCKWORK_KRAKEN": {
     "name": "Clockwork Kraken",
-    "lore": "Wound up in a boiler room, it now winds up everyone else."
+    "lore": "Can control and manage everything in the room."
   },
   "LICH": {
     "name": "Lich",
-    "lore": "Kept his soul in a jar. Then labelled the jar 'pickles'. Nobody suspects a thing."
+    "lore": "Doesn't look that strong but until you find where he hid his soul, he cannot ever be defeated."
   },
   "HELLHOUND": {
     "name": "Hellhound",
-    "lore": "Good boy. Very good boy. Please do not pet the fire."
+    "lore": "Very good boy. Please do not pet."
   },
   "FROST_WRAITH": {
     "name": "Frost Wraith",
-    "lore": "Drifts in with the first frost and steals the warmth from your tea."
+    "lore": "Steals the warmth from your food and tea."
   },
   "MANDRAKE_BRUTE": {
     "name": "Mandrake Brute",
-    "lore": "Screams when pulled from the ground. Screams louder when pulled from a fight."
+    "lore": "Screams out of excitement for the upcoming beating it would deliver to whoever pulled it from the groud."
   },
   "THUNDER_GHOUL": {
     "name": "Thunder Ghoul",
-    "lore": "Eats lightning for breakfast and storms for lunch. Dinner is you."
+    "lore": "Eats lightning for breakfast and storms for lunch. You can be the dinner."
   },
   "GARGOYLE": {
     "name": "Gargoyle",
-    "lore": "Sat on a church roof for 300 years. Has opinions about the bells."
+    "lore": "Sat on a church roof for 300 years. Has very strong opinions on religions."
   },
   "BONE_DRAGON": {
     "name": "Bone Dragon",
-    "lore": "Every bone in the graveyard answered the call. Some arrived as wings."
+    "lore": "A giant dragon cursed with immortality, now still lives even when his bloods and fleshes rotted away."
   },
   "EMBER_COLOSSUS": {
     "name": "Ember Colossus",
-    "lore": "A walking volcano with a short temper and a long, long fuse."
+    "lore": "A walking mini volcano. Very short fuses do not make it angry."
   },
   "FROST_WYRM": {
     "name": "Frost Wyrm",
-    "lore": "Its breath turns rivers to glass and hunters to statues."
+    "lore": "Freezes any river it swims over. Thankfully doesn't like salt water much"
   },
   "ELDER_HOLLOW": {
     "name": "Elder Hollow",
-    "lore": "The oldest tree in the woods finally decided to walk. It is not happy."
+    "lore": "The oldest tree in the woods it cannot walk but its roots drag the ground beneath to move."
   },
   "STORM_TITAN": {
     "name": "Storm Titan",
-    "lore": "Carries a thunderbolt like a walking stick. Never needed to walk."
+    "lore": "Use his thunderbolt like a walking stick and always rants about the good old stormy days."
   },
   "IRON_JUGGERNAUT": {
     "name": "Iron Juggernaut",
-    "lore": "A siege engine that learned to march and forgot how to stop."
+    "lore": "A train engine that learned to run on its own."
   },
   "PHANTOM_PARADE": {
     "name": "Rainbow King Dragon",
-    "lore": "Three heads call the thunder. All three insist they saw the lightning first."
+    "lore": "Three heads of a thunderous dragon. One head looks very goofy."
   },
   "CINDER_MANTICORE": {
     "name": "Cinder Manticore",
-    "lore": "Its tail sparks when it pretends to be asleep."
+    "lore": "Its tail sparks when it awaken from its slumber."
   },
   "BRIAR_MIMIC": {
     "name": "Briar Mimic",
-    "lore": "Looks like free loot until it asks for a bite."
+    "lore": "Looks like free loot in the forest."
   },
   "RAINBOW_BONE": {
     "name": "Rainbow Mammoth",
-    "lore": "Its bare ribs rattle when its tusks plough through a low wall."
+    "lore": "Echos sad cries when its tusks plough the dirt, finding food that it has long never have a need for."
   },
   "RAINBOW_FIRE": {
     "name": "Rainbow Hydra",
-    "lore": "Three heads, five elements, zero agreement."
+    "lore": "Seven heads, seven elements, only have enough spaces to draw three."
   },
   "RAINBOW_ICE": {
     "name": "Rainbow Yeti",
-    "lore": "Snow gathers on its knuckles as it lumbers into battle."
+    "lore": "Snow gathers on its knuckles as it rushes into battle."
   },
   "RAINBOW_LEAF": {
     "name": "Rainbow Druid",
-    "lore": "Grass trails from its mane and springs up in every hoofprint."
+    "lore": "Grass grows on its mane and flowers bloom from the trails of its gallops."
   },
   "RAINBOW_METAL": {
     "name": "Rainbow Iron Boar",
-    "lore": "Its iron bristles ring like a shield rack when it charges."
+    "lore": "Ringing like a bell whenever it charges at something."
   }
 }

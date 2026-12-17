@@ -1,6 +1,6 @@
 {
   "banner_combo": "%s  Lv%d",
-  "banner_lose": "THE HUNTERS PREVAIL",
+  "banner_lose": "THE HUNTER PREVAILS",
   "banner_win": "THE HUNTER FALLS!",
   "btn_attack": "ATTACK!",
   "btn_reroll": "REROLL",
@@ -19,7 +19,7 @@
   "lbl_squads": "GROUPS",
   "lbl_summons": "SUMMON %d",
   "lbl_total": "%s × %s = %s",
-  "msg_confirm_attack": "Dealing %s of %s HP. Attack anyway?",
+  "msg_confirm_attack": "Dealing only %s of %s HP. Attack anyway?",
   "msg_legion": "LEGION",
   "op_add_count": "+%s Bulk",
   "op_add_damage": "+%s damage",

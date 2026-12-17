@@ -10,7 +10,7 @@
   "lbl_combos": "COMBOS (best first)",
   "lbl_level_short": "Lv%d",
   "lbl_rituals": "SPECIAL COMBINATIONS",
-  "hint_special_combos": "2 matching + 2 specific elements",
+  "hint_special_combos": "2 matching elements + 2 other specific elements",
   "recipe_elite": "Summoned by a Quartet of %s.",
   "recipe_hybrid": "Summoned by a Duo or Full Moon of %s and %s.",
   "recipe_legend": "Summoned by a Quintet of %s.",

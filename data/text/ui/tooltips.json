@@ -19,7 +19,7 @@
   "info_relic_disabled": "Confiscated this fight.",
   "info_requires": "Requires: %s",
   "info_squad_body": "Power %s × Bulk %s = %s",
-  "info_unit_body_horde": "Bulk is the number of soldiers on the field.",
+  "info_unit_body_horde": "Bulk is the number of units / the vitality of the unit on the field.",
   "info_unit_body_legend": "A legend: one huge body, its Bulk on the badge.",
   "info_unit_body_single": "One great body, its Bulk on the badge.",
   "unit_kind_elite": "Elite (Quartet)",

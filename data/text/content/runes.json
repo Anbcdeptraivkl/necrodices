@@ -7,7 +7,7 @@
   "SWARM": {
     "name": "Swarm",
     "effect": "+4 Bulk when scored.",
-    "lore": "Moss spores are spreading on it."
+    "lore": "Molds are spreading on it."
   },
   "WILD": {
     "name": "Wild",
@@ -17,17 +17,17 @@
   "GLASS": {
     "name": "Glass",
     "effect": "×2 Bulk when scored; 1 in 4 chance each scoring it shatters.",
-    "lore": "A psychic crystal: huge power but fragile."
+    "lore": "A psychic crystal imbues the dice: huge power but fragile."
   },
   "IRON": {
     "name": "Iron",
     "effect": "×1.5 Bulk while held (not picked) when a group scores.",
-    "lore": "A steel face that helps with self defense"
+    "lore": "A steel dice face that helps with self defense"
   },
   "TOMB": {
     "name": "Tomb",
     "effect": "+50 Power, no element, no points; always scores.",
-    "lore": "A gravestone. Kind of useless but you could just throw it."
+    "lore": "A gravestone-like texture. Kind of useless for a dice but you could just throw it."
   },
   "GILDED": {
     "name": "Gilded",

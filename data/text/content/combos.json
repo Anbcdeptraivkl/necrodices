@@ -2,12 +2,12 @@
   "RABBLE": {
     "name": "Fumble",
     "pattern": "3 or more dice, no pattern: only the highest dice scores",
-    "lore": "No plan, no pattern, only your highest dice counts for points."
+    "lore": "No plan nor pattern, only your highest dice counts for points."
   },
   "DUO_PACT": {
     "name": "Duo",
     "pattern": "2 of one element + 2 of another",
-    "lore": "Two pairs: Summon a hybrid."
+    "lore": "Two pairs."
   },
   "TRIO": {
     "name": "Trio",
@@ -22,12 +22,12 @@
   "FULL_MOON": {
     "name": "Full Moon",
     "pattern": "3 of one element + 2 of another",
-    "lore": "This ain't poker but its still full."
+    "lore": "This ain't poker but whatever."
   },
   "RITUAL": {
     "name": "Ritual",
     "pattern": "3 elements, 2 of them have at least 2 dices",
-    "lore": "Anything needs a strong core."
+    "lore": "Anything needs variety."
   },
   "QUARTET": {
     "name": "Quartet",
